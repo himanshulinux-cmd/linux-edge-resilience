@@ -1,0 +1,13 @@
+=== DEBIAN ABRUPT SHUTDOWN TRIAL 1 ===
+2026-12-04T22:11:28+00:00
+=== SHA256 INTEGRITY ===
+results/debian/powerloss-test/test.txt: OK
+=== ROOT FILESYSTEM ===
+TARGET SOURCE    FSTYPE OPTIONS
+/      /dev/sda1 ext4   rw,relatime,errors=remount-ro
+=== BOOT PERFORMANCE ===
+Startup finished in 2.855s (kernel) + 14.513s (userspace) = 17.369s 
+graphical.target reached after 14.513s in userspace.
+=== KERNEL FILESYSTEM MESSAGES ===
+Dec 04 21:47:27 Debian-Edge-Baseline kernel: EXT4-fs (sda1): mounted filesystem d7defbc5-6979-462c-ad49-396310df9527 ro with ordered data mode. Quota mode: none.
+Dec 04 21:47:27 Debian-Edge-Baseline kernel: EXT4-fs (sda1): re-mounted d7defbc5-6979-462c-ad49-396310df9527 r/w.

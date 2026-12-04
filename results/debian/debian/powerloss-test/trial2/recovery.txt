@@ -1,0 +1,12 @@
+=== DEBIAN ACTIVE-WRITE RECOVERY ===
+2026-12-04T22:34:51+00:00
+=== CHECKSUM ===
+results/debian/powerloss-test/trial2/control.txt: OK
+=== WRITTEN RECORDS ===
+305 results/debian/powerloss-test/trial2/active-write.txt
+=== FILESYSTEM ===
+TARGET SOURCE    FSTYPE OPTIONS
+/      /dev/sda1 ext4   rw,relatime,errors=remount-ro
+=== BOOT TIME ===
+Startup finished in 2.866s (kernel) + 11.015s (userspace) = 13.882s 
+graphical.target reached after 11.015s in userspace.
