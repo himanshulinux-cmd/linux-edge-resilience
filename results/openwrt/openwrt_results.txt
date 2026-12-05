@@ -1,0 +1,41 @@
+=== CSC579 OPENWRT RESULTS ===
+Sat Dec  5 00:55:15 UTC 2026
+DISTRIB_ID='OpenWrt'
+DISTRIB_RELEASE='25.12.6'
+DISTRIB_REVISION='r33311-981c978eff'
+DISTRIB_TARGET='x86/64'
+DISTRIB_ARCH='x86_64'
+DISTRIB_DESCRIPTION='OpenWrt 25.12.6 r33311-981c978eff'
+DISTRIB_TAINTS=''
+=== MEMORY ===
+              total        used        free      shared  buff/cache   available
+Mem:        1009852       41764      941940         176       26148      926492
+Swap:             0           0           0
+=== STORAGE ===
+Filesystem                Size      Used Available Use% Mounted on
+/dev/root                 6.0M      6.0M         0 100% /rom
+tmpfs                   493.1M    176.0K    492.9M   0% /tmp
+/dev/loop0               86.4M    280.0K     79.3M   0% /overlay
+overlayfs:/overlay       86.4M    280.0K     79.3M   0% /
+/dev/sda1                15.7M      5.6M      9.8M  37% /boot
+/dev/sda1                15.7M      5.6M      9.8M  37% /boot
+tmpfs                   512.0K         0    512.0K   0% /dev
+=== MOUNTS ===
+/dev/root on /rom type squashfs (ro,relatime,errors=continue)
+proc on /proc type proc (rw,nosuid,nodev,noexec,relatime)
+sysfs on /sys type sysfs (rw,nosuid,nodev,noexec,relatime)
+cgroup2 on /sys/fs/cgroup type cgroup2 (rw,nosuid,nodev,noexec,relatime,nsdelegate)
+tmpfs on /tmp type tmpfs (rw,nosuid,nodev,noatime)
+/dev/loop0 on /overlay type ext4 (rw,noatime)
+overlayfs:/overlay on / type overlay (rw,noatime,lowerdir=/,upperdir=/overlay/upper,workdir=/overlay/work,xino=off)
+/dev/sda1 on /boot type ext4 (rw,noatime)
+/dev/sda1 on /boot type ext4 (rw,noatime)
+tmpfs on /dev type tmpfs (rw,nosuid,noexec,noatime,size=512k,mode=755)
+devpts on /dev/pts type devpts (rw,nosuid,noexec,noatime,mode=600,ptmxmode=000)
+debugfs on /sys/kernel/debug type debugfs (rw,nosuid,nodev,noexec,noatime)
+bpffs on /sys/fs/bpf type bpf (rw,nosuid,nodev,noexec,noatime,mode=700)
+=== RECOVERY CHECK ===
+/root/csc579/trial2/control.txt: OK
+7112 /root/csc579/trial2/active-write.txt
+=== UPTIME ===
+1271.07 1123.69
