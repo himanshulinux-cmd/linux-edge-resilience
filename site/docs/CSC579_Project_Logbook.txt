@@ -1,0 +1,40 @@
+CSC 579 - Overlay and Peer-to-peer Networking
+Project: Evaluating IoT/Edge Linux Distributions for Resilient Remote Deployment
+Student: Himanshu Kaushik
+Instructor: Dr. Jianping Pan
+
+Consolidated December 6, 2026 from the original logbook, baseline files, recovery logs and Alpine serial transcript. Earlier entries retain their original evidence dates. Unrecorded work hours have not been estimated.
+
+NOVEMBER 16, 2026 - INITIAL SETUP AND SCRIPT FRAMEWORK
+The original repository log records Debian 13.7 booting in VirtualBox. Its first screenshot showed approximately 1.9 GiB RAM in a graphical session. Portable measurement/checksum scripts were created and smoke-tested in a separate Linux environment. The harness created a baseline, accepted matching content and detected deliberate modification.
+Source: repository logbook/2026-11-16.md and scripts/harness_test_output.txt in the evidence ZIP.
+
+NOVEMBER 16-17 UTC - DEBIAN BASELINE
+Subsequent baseline captures used 1 GiB configured guest RAM. Logs identify Debian 13.7, kernel 6.12.116+deb13-amd64 and writable ext4 root. systemd-analyze totals were 24.007 s and 29.303 s. Normal-reboot persistence is recorded as passed in the project README.
+Source: Debian_Experiment_Results.txt and original baseline records in the evidence ZIP.
+
+DECEMBER 4 UTC - DEBIAN ABRUPT RECOVERY
+Trial 1 logged saved control SHA-256 OK, writable ext4 root and a 17.369 s recovery boot total. Trial 2 logged control SHA-256 OK, 305 surviving lines and a 13.882 s boot total. Both supplied control payloads were rehashed on December 6 and matched their saved checksums.
+Source: powerloss-test/trial1-after.txt and powerloss-test/trial2/recovery.txt in the evidence ZIP.
+
+DECEMBER 5 AT 00:55:15 UTC - OPENWRT RESULTS EXPORT
+The export identifies OpenWrt 25.12.6, total RAM 1,009,852 KiB and used RAM 41,764 KiB. Mount output shows a read-only SquashFS base and ext4 writable overlay. The post-recovery control check passed and active-write.txt contained 7,112 lines. The researcher's narrative describes the interruption and notes that BusyBox rejected sleep 0.1, changing the intended write pacing.
+This timestamp is December 4 local time in Vancouver.
+Source: openwrt_results.txt and researcher-method-notes.txt in the evidence ZIP.
+
+DECEMBER 6 LOCAL / DECEMBER 7 UTC - ALPINE DISKLESS TEST
+Downloaded and SHA-256 verified the official Alpine 3.25.0 virtual ISO. Created Alpine-Diskless-CSC579 with one CPU, 1 GiB RAM and a new 512 MiB persistence disk. Verified root tmpfs and saved configuration with lbu.
+One clean reboot restored configuration and hostname, passed the control checksum and removed uncommitted RAM files.
+Two abrupt power-off trials restored the saved configuration and passed synced disk-control checksums. Trial 1 lost the unsynced active-write file. Trial 2 recovered one valid line and 285 NUL bytes from a file sampled at 62 lines before interruption. ext4 journal recovery completed in both abrupt trials.
+Source: Alpine_Experiment_Results.txt, the concise Alpine record and the full readable serial transcript.
+
+DECEMBER 6 LOCAL - WEBSITE AND EVIDENCE PUBLICATION
+Published the three-OS comparison, purpose, test methods and result records. Published the evidence ZIP with original Debian control payloads and logs, OpenWrt results and method notes, Alpine transcript and the portable scripts. Public downloads were verified against local source hashes.
+Restored direct access to the original proposal, two bi-weekly update PDFs, consolidated dated logbook and references after auditing course project documentation.
+
+PROJECT DOCUMENTS
+The proposal preserves the originally planned schedule. November 16 Update 1 and Update 2 are retrospective reports covering research/design and testbed/script validation. Later experimental results are documented separately above.
+Final written report and submitted presentation/video links need to be supplied for the public deliverables list.
+
+BOUNDARIES
+Workloads, init systems, swap and write pacing differ across guests. Recorded surviving-line counts and boot observations do not establish an overall performance ranking. The experiment covers VM operating-system recovery; physical storage power loss and overlay protocol rejoin were not measured.
