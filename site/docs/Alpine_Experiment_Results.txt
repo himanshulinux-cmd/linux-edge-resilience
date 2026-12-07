@@ -1,0 +1,423 @@
+CSC 579 - Diskless Alpine Linux experiment
+Run date: December 6, 2026 (America/Vancouver). Guest logs use December 7 UTC.
+
+Environment
+Alpine Linux 3.25.0 x86_64, kernel 7.3.7-1-virt.
+VirtualBox VM Alpine-Diskless-CSC579, 1 CPU, 1024 MiB RAM.
+Official alpine-virt-3.25.0-x86_64.iso SHA-256
+185c413aa9120a3a44caa6a63f8591fd4780f20a551fd3f9a7c96851f3c83360
+512 MiB virtual disk dedicated to the configuration archive and test data.
+The OS boots from the ISO. Root is tmpfs. The persistent partition is ext4.
+
+Baseline observation
+MemTotal 993592 KiB, used 69536 KiB, no swap.
+Root tmpfs used 11792 KiB. These are single observations from this console VM.
+The Debian baseline used a graphical session, so the RAM observations reflect different workloads.
+No comparable Alpine boot-time measurement was collected.
+
+Method
+Saved /etc/csc579/control.txt containing committed-v1 with lbu commit.
+The generated alpine-csc579.apkovl.tar.gz is stored on /dev/sda1.
+SHA-256 of control.txt
+46081165399b37dad3ca27101f31d7fc76059050878345d234c899e77ee6b76f
+Created uncommitted files in /root and /tmp before a normal reboot.
+For abrupt trial 1, changed the RAM copy of control.txt to uncommitted-v2, synced a separate disk control and checksum, started an unsynced background append loop, and used VirtualBox poweroff.
+For abrupt trial 2, synced an initial line containing 0, then appended numbered lines every 0.05 s without fsync before VirtualBox poweroff.
+
+Observed results
+Clean reboot (1 trial): saved configuration checksum OK; hostname restored; uncommitted /root and /tmp files absent; root still tmpfs.
+Abrupt shutdown (2 trials): saved configuration checksum OK and synced disk control checksum OK in both trials.
+Trial 1: committed-v1 restored; volatile crash marker absent; active-write.txt absent.
+Trial 2: pre-crash sample had 62 newline-terminated lines, ending at 61. After recovery, wc -l reported 1, file size was 287 bytes, with 285 NUL bytes. Only the synced initial line remained as valid text.
+Kernel logs in both abrupt trials reported ext4 recovery required and recovery complete.
+
+Interpretation and limits
+Saved diskless configuration recovered in this trial set. Unsaved RAM changes were discarded. Active unsynced disk writes were lost or zero-filled after power loss.
+This initial experiment includes one normal reboot and two controlled abrupt VM power-offs. It does not establish a failure rate, hardware power-loss behavior, or a statistically controlled ranking across distributions.
+Full serial transcript, helper script, VM configuration and persistence disk are retained in the local project alpine-experiment folder.
+
+
+--- FULL READABLE SERIAL TRANSCRIPT ---
+root
+Welcome to Alpine!
+
+The Alpine Wiki contains a large amount of how-to guides and general
+information about administrating Alpine systems.
+See <https://wiki.alpinelinux.org/>.
+
+You can setup the system with the command: setup-alpine
+
+You may change this message by editing /etc/motd.
+
+localhost:~# 
+export PS1="ALPINE# "; stty -echo; echo BASELINE; date -u; cat /etc
+/alpine-release; uname -r; free -k; mount; df -k; cat /proc/uptime; lsblk; comma
+nd -v lbu; command -v mkfs.ext4; command -v sfdisk; cat /etc/lbu/lbu.conf
+BASELINE
+Mon Dec  7 04:12:05 UTC 2026
+3.25.0
+7.3.7-1-virt
+              total        used        free      shared  buff/cache   available
+Mem:         993592       69536      869916       11832       54140      819680
+Swap:             0           0           0
+sysfs on /sys type sysfs (rw,nosuid,nodev,noexec,relatime)
+devtmpfs on /dev type devtmpfs (rw,nosuid,noexec,relatime,size=10240k,nr_inodes=122048,mode=755,inode64)
+proc on /proc type proc (rw,nosuid,nodev,noexec,relatime)
+devpts on /dev/pts type devpts (rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=000)
+shm on /dev/shm type tmpfs (rw,nosuid,nodev,noexec,relatime,inode64)
+/dev/sr0 on /media/cdrom type iso9660 (ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8)
+tmpfs on / type tmpfs (rw,relatime,mode=755,inode64)
+tmpfs on /run type tmpfs (rw,nosuid,nodev,size=198720k,nr_inodes=819200,mode=755,inode64)
+mqueue on /dev/mqueue type mqueue (rw,nosuid,nodev,noexec,relatime)
+/dev/loop0 on /.modloop type squashfs (ro,relatime,errors=continue)
+securityfs on /sys/kernel/security type securityfs (rw,nosuid,nodev,noexec,relatime)
+debugfs on /sys/kernel/debug type debugfs (rw,nosuid,nodev,noexec,relatime)
+tracefs on /sys/kernel/tracing type tracefs (rw,nosuid,nodev,noexec,relatime)
+none on /sys/fs/pstore type pstore (rw,nosuid,nodev,noexec,relatime)
+bpf on /sys/fs/bpf type bpf (rw,nosuid,nodev,noexec,relatime)
+Filesystem           1K-blocks      Used Available Use% Mounted on
+devtmpfs                 10240         0     10240   0% /dev
+shm                     496796         0    496796   0% /dev/shm
+/dev/sr0                 69632     69632         0 100% /media/cdrom
+tmpfs                   496796     11792    485004   2% /
+tmpfs                   198720        44    198676   0% /run
+/dev/loop0               21888     21888         0 100% /.modloop
+89.87 74.80
+NAME            MAJ:MIN  SIZE TYPE MOUNTPOINTS
+loop0           7:0     21.3M loop /.modloop
+loop1           7:1         0 loop
+loop2           7:2         0 loop
+loop3           7:3         0 loop
+loop4           7:4         0 loop
+loop5           7:5         0 loop
+loop6           7:6         0 loop
+loop7           7:7         0 loop
+sda             8:0      512M disk
+sr0             11:0    68.0M disk /media/cdrom
+/usr/sbin/lbu
+# what cipher to use with -e option
+DEFAULT_CIPHER=aes-256-cbc
+
+# Uncomment the row below to encrypt config by default
+# ENCRYPTION=$DEFAULT_CIPHER
+
+# Uncomment below to avoid <media> option to 'lbu commit'
+# Can also be set to 'floppy'
+# LBU_MEDIA=usb
+
+# Set the LBU_BACKUPDIR variable in case you prefer to save the apkovls
+# in a normal directory instead of mounting an external media.
+# LBU_BACKUPDIR=/root/config-backups
+
+# Uncomment below to let lbu make up to 3 backups
+# BACKUP_LIMIT=3
+ALPINE# 
+TOOLS
+fdisk
+mkfs.vfat
+/media/cdrom/apks
+1: lo: <LOOPBACK> mtu 65536 qdisc noop state DOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: eth0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN qlen 1000
+    link/ether 08:00:27:39:b7:f1 brd ff:ff:ff:ff:ff:ff
+udhcpc: started, v1.38.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.2.15, server 10.0.2.2
+udhcpc: lease of 10.0.2.15 obtained from 10.0.2.2, lease time 86400
+(1/6) Installing libeconf (0.8.8-r0)
+  0%                                               2% ???                                           (2/6) Installing libblkid (2.42.4-r3)
+  2% ???                                             9% ????????????                                         20% ???????????????????????????                                   (3/6) Installing libcom_err (1.47.4-r0)
+ 20% ???????????????????????????                                    27% ????????????????????????????????????                                 28% ????????????????????????????????????                                (4/6) Installing e2fsprogs-libs (1.47.4-r0)
+ 28% ????????????????????????????????????                                 35% ?????????????????????????????????????????????                              49% ???????????????????????????????????????????????????????????????                        57% ???????????????????????????????????????????????????????????????????????????                   (5/6) Installing libuuid (2.42.4-r3)
+ 57% ???????????????????????????????????????????????????????????????????????????                    64% ????????????????????????????????????????????????????????????????????????????????????                 66% ???????????????????????????????????????????????????????????????????????????????????????               (6/6) Installing e2fsprogs (1.47.4-r0)
+ 66% ???????????????????????????????????????????????????????????????????????????????????????                73% ????????????????????????????????????????????????????????????????????????????????????????????????             87% ??????????????????????????????????????????????????????????????????????????????????????????????????????????????????       92% ????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????    100% ????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????Executing busybox-1.38.0-r9.trigger
+[syncing disks...]OK: 11.8 MiB in 34 packages
+ALPINE# 
+Device has no valid DOS partition table, nor Sun, SGI, OSF, AIX, GPT disklabel.
+Building a new DOS disklabel. Changes will remain in memory only,
+until you decide to write them. After that the previous content
+won't be recoverable.
+
+Command (m for help): Building a new DOS disklabel. Changes will remain in memory only,
+until you decide to write them. After that the previous content
+won't be recoverable.
+
+Command (m for help): Partition type
+   p   primary partition (1-4)
+   e   extended
+Partition number (1-4): First cylinder (1-65, default 1): Using default value 1
+Last cylinder or +size{,K,M,G,T} (1-65, default 65): Using default value 65
+
+Command (m for help): The partition table has been altered.
+Calling ioctl() to re-read partition table
+mke2fs 1.47.4 (6-Mar-2025)
+Creating filesystem with 522080 1k blocks and 130560 inodes
+Filesystem UUID: cadf91e7-49d0-4893-818f-edda1aee6133
+Superblock backups stored on blocks: 
+	8193, 24577, 40961, 57345, 73729, 204801, 221185, 401409
+
+Allocating group tables:  0/64     done                            
+Writing inode tables:  0/64     done                            
+Creating journal (8192 blocks): done
+Writing superblocks and filesystem accounting information:  0/64     done
+
+mount: mounting /dev/sda1 on /media/sda1 failed: Invalid argument
+PERSISTENCE_ARCHIVE
+total 0
+tar: can't open '/media/sda1/alpine-csc579.apkovl.tar.gz': No such file or directory
+READY_FOR_CLEAN_REBOOT
+ALPINE# 
+[   14.837052] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[   16.191354] e1000 0000:00:03.0 eth0: (PCI:33MHz:32-bit) 08:00:27:39:b7:f1
+[   16.191365] e1000 0000:00:03.0 eth0: Intel(R) PRO/1000 Network Connection
+[   16.217550] piix4_smbus 0000:00:07.0: SMBus Host Controller at 0x4100, revision 0
+[   16.272679] ACPI: bus type drm_connector registered
+[   16.325171] [drm] VRAM 00800000
+[   16.329185] [drm] Initialized vboxvideo 1.0.0 for 0000:00:02.0 on minor 0
+[   16.361314] vboxvideo 0000:00:02.0: [drm] drm_plane_enable_fb_damage_clips() not called
+[   16.362244] Console: switching to colour frame buffer device 128x48
+[   16.362806] vboxvideo 0000:00:02.0: [drm] fb0: vboxvideodrmfb frame buffer device
+[   16.372243] vboxguest: host-version: 7.2.18r175117 0x8000000f
+[   16.373353] vbg_heartbeat_init: Setting up heartbeat to trigger every 2000 milliseconds
+[   16.373534] input: VirtualBox mouse integration as /devices/pci0000:00/0000:00:04.0/input/input5
+[   16.406158] mousedev: PS/2 mouse device common for all mice
+[   16.422789] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input6
+[   16.469878] NET: Registered PF_PACKET protocol family
+[  103.454016] e1000: eth0 NIC Link is Up 1000 Mbps Full Duplex, Flow Control: RX
+[  127.412246]  sda: sda1
+[  127.879458] EXT4-fs (sda1): mounted filesystem cadf91e7-49d0-4893-818f-edda1aee6133 r/w with ordered data mode. Quota mode: none.
+[  127.918892] EXT4-fs (sda1): unmounting filesystem cadf91e7-49d0-4893-818f-edda1aee6133.
+nodev	sysfs
+nodev	tmpfs
+nodev	proc
+nodev	cgroup
+nodev	cgroup2
+nodev	devtmpfs
+nodev	debugfs
+nodev	tracefs
+nodev	securityfs
+nodev	sockfs
+nodev	bpf
+nodev	pipefs
+nodev	ramfs
+nodev	hugetlbfs
+nodev	devpts
+nodev	mqueue
+nodev	pstore
+	squashfs
+	iso9660
+	ext3
+	ext4
+Creating backup /media/sda1/alpine-csc579.20261207041243.tar.gz
+Archiving the following files:
+etc/csc579/
+etc/csc579/
+etc/
+etc/csc579/control.sha256
+etc/csc579/control.txt
+etc/resolv.conf
+etc/lbu/
+etc/lbu/lbu.conf
+etc/group-
+etc/shadow-
+etc/passwd-
+etc/shadow
+etc/passwd
+etc/inittab
+etc/hostname
+etc/group
+etc/fstab
+etc/apk/
+etc/apk/repositories
+etc/apk/world
+etc/apk/arch
+etc/apk/keys/
+etc/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub
+etc/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub
+etc/apk/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub
+etc/runlevels/shutdown/
+etc/runlevels/
+etc/runlevels/shutdown/savecache
+etc/runlevels/shutdown/killprocs
+etc/runlevels/shutdown/mount-ro
+etc/runlevels/boot/
+etc/runlevels/boot/hwclock
+etc/runlevels/boot/syslog
+etc/runlevels/boot/bootmisc
+etc/runlevels/boot/hostname
+etc/runlevels/boot/sysctl
+etc/runlevels/boot/modules
+etc/runlevels/sysinit/
+etc/runlevels/sysinit/modloop
+etc/runlevels/sysinit/hwdrivers
+etc/runlevels/sysinit/mdev
+etc/runlevels/sysinit/dmesg
+etc/runlevels/sysinit/devfs
+Created /media/sda1/alpine-csc579.apkovl.tar.gz
+Successfully saved apk overlay files
+total 0
+drwxr-xr-x    2 root     root            40 Dec  7 04:12 .
+drwxr-xr-x    6 root     root           120 Dec  7 04:12 ..
+/dev/sda1: LABEL="CSC579_PERSIST" UUID="cadf91e7-49d0-4893-818f-edda1aee6133" TYPE="ext4"
+ALPINE# 
+PRE_REBOOT
+total 16
+-rw-r--r--    1 root     root          3838 Dec  7 04:12 alpine-csc579.apkovl.tar.gz
+drwx------    2 root     root         12288 Dec  7 04:12 lost+found
+/etc/csc579/control.txt: OK
+ROOT_VOLATILE_PRESENT
+TMP_VOLATILE_PRESENT
+ALPINE# 
+
+
+
+Welcome to Alpine Linux 3.25
+Kernel 7.3.7-1-virt on x86_64 (/dev/ttyS0)
+
+alpine-csc579 login: 
+root
+Welcome to Alpine!
+
+The Alpine Wiki contains a large amount of how-to guides and general
+information about administrating Alpine systems.
+See <https://wiki.alpinelinux.org/>.
+
+You can setup the system with the command: setup-alpine
+
+You may change this message by editing /etc/motd.
+
+alpine-csc579:~# 
+stty -echo; echo CLEAN_REBOOT_RESULTS; date -u; hostname; cat /
+proc/uptime; mount | grep " on / "; sha256sum -c /etc/csc579/control.sha256; tes
+t ! -e /root/csc579/volatile.txt && echo ROOT_VOLATILE_ABSENT; test ! -e /tmp/cs
+c579-volatile.txt && echo TMP_VOLATILE_ABSENT; free -k; df -k /; echo CLEAN_REBO
+OT_DONE
+CLEAN_REBOOT_RESULTS
+Mon Dec  7 04:13:49 UTC 2026
+alpine-csc579
+29.71 24.59
+tmpfs on / type tmpfs (rw,relatime,mode=755,inode64)
+/etc/csc579/control.txt: OK
+ROOT_VOLATILE_ABSENT
+TMP_VOLATILE_ABSENT
+              total        used        free      shared  buff/cache   available
+Mem:         993588       69544      864684       13012       59360      816468
+Swap:             0           0           0
+Filesystem           1K-blocks      Used Available Use% Mounted on
+tmpfs                   496792     12972    483820   3% /
+CLEAN_REBOOT_DONE
+alpine-csc579:~# 
+mount: mounting /dev/sda1 on /media/sda1 failed: Resource busy
+ABRUPT_TRIAL_ARMED
+uncommitted-v2
+49.94 42.94
+alpine-csc579:~# 
+
+
+
+Welcome to Alpine Linux 3.25
+Kernel 7.3.7-1-virt on x86_64 (/dev/ttyS0)
+
+alpine-csc579 login: 
+root
+Welcome to Alpine!
+
+The Alpine Wiki contains a large amount of how-to guides and general
+information about administrating Alpine systems.
+See <https://wiki.alpinelinux.org/>.
+
+You can setup the system with the command: setup-alpine
+
+You may change this message by editing /etc/motd.
+
+alpine-csc579:~# 
+stty -echo; echo ABRUPT_RECOVERY_RESULTS; date -u; cat /etc/alp
+ine-release; hostname; mount | grep " on / "; sha256sum -c /etc/csc579/control.s
+ha256; cat /etc/csc579/control.txt; test ! -e /tmp/csc579-crash.txt && echo CRAS
+H_VOLATILE_ABSENT; mount -t ext4 /dev/sda1 /media/sda1 2>/dev/null; sha256sum -c
+ /media/sda1/disk-control.sha256; wc -l /media/sda1/active-write.txt; tail -3 /m
+edia/sda1/active-write.txt; free -k; df -k / /media/sda1; dmesg | grep -E "EXT4-
+fs|recovery" | tail -8; echo ABRUPT_RECOVERY_DONE
+ABRUPT_RECOVERY_RESULTS
+Mon Dec  7 04:15:29 UTC 2026
+3.25.0
+alpine-csc579
+tmpfs on / type tmpfs (rw,relatime,mode=755,inode64)
+/etc/csc579/control.txt: OK
+committed-v1
+CRASH_VOLATILE_ABSENT
+/media/sda1/disk-control.txt: OK
+wc: /media/sda1/active-write.txt: No such file or directory
+tail: can't open '/media/sda1/active-write.txt': No such file or directory
+tail: no files
+              total        used        free      shared  buff/cache   available
+Mem:         993588       71936      862172       13012       59480      814016
+Swap:             0           0           0
+Filesystem           1K-blocks      Used Available Use% Mounted on
+tmpfs                   496792     12972    483820   3% /
+/dev/sda1               478770       529    448041   0% /media/sda1
+[   11.982454] EXT4-fs (sda1): INFO: recovery required on readonly filesystem
+[   11.982467] EXT4-fs (sda1): write access will be enabled during recovery
+[   12.834385] EXT4-fs (sda1): recovery complete
+[   12.839077] EXT4-fs (sda1): mounted filesystem cadf91e7-49d0-4893-818f-edda1aee6133 ro with ordered data mode. Quota mode: none.
+[   13.494505] EXT4-fs (sda1): re-mounted cadf91e7-49d0-4893-818f-edda1aee6133 r/w.
+[   20.879521] EXT4-fs (sda1): re-mounted cadf91e7-49d0-4893-818f-edda1aee6133.
+ABRUPT_RECOVERY_DONE
+alpine-csc579:~# 
+TRIAL2_WRITER_PID=2373
+alpine-csc579:~# 
+TRIAL2_PRE_CRASH
+62 /media/sda1/active-write-trial2.txt
+61
+/media/sda1/disk-control.txt: OK
+alpine-csc579:~# 
+
+
+
+Welcome to Alpine Linux 3.25
+Kernel 7.3.7-1-virt on x86_64 (/dev/ttyS0)
+
+alpine-csc579 login: 
+root
+Welcome to Alpine!
+
+The Alpine Wiki contains a large amount of how-to guides and general
+information about administrating Alpine systems.
+See <https://wiki.alpinelinux.org/>.
+
+You can setup the system with the command: setup-alpine
+
+You may change this message by editing /etc/motd.
+
+alpine-csc579:~# 
+stty -echo; echo TRIAL2_POST_CRASH; date -u; sha256sum -c /etc/
+csc579/control.sha256; mount -t ext4 /dev/sda1 /media/sda1 2>/dev/null; sha256su
+m -c /media/sda1/disk-control.sha256; wc -l /media/sda1/active-write-trial2.txt;
+ tail -3 /media/sda1/active-write-trial2.txt; test ! -e /tmp/csc579-trial2.txt &
+& echo TRIAL2_VOLATILE_ABSENT; mount | grep " on / "; dmesg | grep -E "EXT4-fs.*
+recovery"; free -k; echo EXPERIMENT_COMPLETE
+TRIAL2_POST_CRASH
+Mon Dec  7 04:17:14 UTC 2026
+/etc/csc579/control.txt: OK
+/media/sda1/disk-control.txt: OK
+1 /media/sda1/active-write-trial2.txt
+0
+[NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL][NUL]TRIAL2_VOLATILE_ABSENT
+tmpfs on / type tmpfs (rw,relatime,mode=755,inode64)
+[   12.333765] EXT4-fs (sda1): INFO: recovery required on readonly filesystem
+[   12.333776] EXT4-fs (sda1): write access will be enabled during recovery
+[   13.134403] EXT4-fs (sda1): recovery complete
+              total        used        free      shared  buff/cache   available
+Mem:         993592       72144      861908       13012       59540      813784
+Swap:             0           0           0
+EXPERIMENT_COMPLETE
+alpine-csc579:~# 
+FINAL_EVIDENCE
+287 /media/sda1/active-write-trial2.txt
+285
+46081165399b37dad3ca27101f31d7fc76059050878345d234c899e77ee6b76f  /etc/csc579/control.txt
+46081165399b37dad3ca27101f31d7fc76059050878345d234c899e77ee6b76f  /media/sda1/disk-control.txt
+11f51f7d6e7138cf7f523dbfbc54305ea39e72d4d27631ac4c1444afd91d444c  /media/sda1/alpine-csc579.apkovl.tar.gz
+alpine-csc579:~# 
+
+

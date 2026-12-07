@@ -1,0 +1,67 @@
+CSC 579 - OpenWrt 25.12.6 experiment results
+Course: Overlay and Peer-to-peer Networking
+Compiled December 6, 2026 (America/Vancouver).
+
+Purpose and environment
+Evaluate a read-only SquashFS OS base with an ext4 writable overlay for constrained remote nodes.
+VirtualBox x86_64 guest with 1 GiB configured RAM. Minimal router/console environment.
+
+Observed results
+- Captured log timestamp: December 5, 2026 at 00:55:15 UTC.
+- free output: 1,009,852 KiB total RAM, 41,764 KiB used (40.8 MiB), no swap.
+- /rom: 6.0 MiB read-only SquashFS.
+- /overlay: 86.4 MiB ext4 volume, 280 KiB used at observation.
+- Recovery check: /root/csc579/trial2/control.txt: OK.
+- Active-write file: 7,112 surviving lines.
+- The researcher's final presentation script records an interruption/restart during active writes. It also records that BusyBox rejected sleep 0.1, so the intended pacing was not applied.
+
+Interpretation and provenance
+The VM returned after the recorded interruption, and the captured checksum check passed.
+The surviving line count is not comparable as throughput or data-loss percentage to Debian or Alpine because workload timing and attempted-write totals differ.
+The raw log below directly records filesystem layout, resource observations and recovery output. The interruption method and sleep issue are described in the researcher's narrative; the raw export does not include the host power-off command or pre-crash write count.
+The uptime value 1271.07 is time since boot at observation, not a measured boot duration.
+
+Raw command output follows. The evidence ZIP includes this original export and an explicitly labelled researcher narrative for the method.
+
+=== CSC579 OPENWRT RESULTS ===
+Sat Dec  5 00:55:15 UTC 2026
+DISTRIB_ID='OpenWrt'
+DISTRIB_RELEASE='25.12.6'
+DISTRIB_REVISION='r33311-981c978eff'
+DISTRIB_TARGET='x86/64'
+DISTRIB_ARCH='x86_64'
+DISTRIB_DESCRIPTION='OpenWrt 25.12.6 r33311-981c978eff'
+DISTRIB_TAINTS=''
+=== MEMORY ===
+              total        used        free      shared  buff/cache   available
+Mem:        1009852       41764      941940         176       26148      926492
+Swap:             0           0           0
+=== STORAGE ===
+Filesystem                Size      Used Available Use% Mounted on
+/dev/root                 6.0M      6.0M         0 100% /rom
+tmpfs                   493.1M    176.0K    492.9M   0% /tmp
+/dev/loop0               86.4M    280.0K     79.3M   0% /overlay
+overlayfs:/overlay       86.4M    280.0K     79.3M   0% /
+/dev/sda1                15.7M      5.6M      9.8M  37% /boot
+/dev/sda1                15.7M      5.6M      9.8M  37% /boot
+tmpfs                   512.0K         0    512.0K   0% /dev
+=== MOUNTS ===
+/dev/root on /rom type squashfs (ro,relatime,errors=continue)
+proc on /proc type proc (rw,nosuid,nodev,noexec,relatime)
+sysfs on /sys type sysfs (rw,nosuid,nodev,noexec,relatime)
+cgroup2 on /sys/fs/cgroup type cgroup2 (rw,nosuid,nodev,noexec,relatime,nsdelegate)
+tmpfs on /tmp type tmpfs (rw,nosuid,nodev,noatime)
+/dev/loop0 on /overlay type ext4 (rw,noatime)
+overlayfs:/overlay on / type overlay (rw,noatime,lowerdir=/,upperdir=/overlay/upper,workdir=/overlay/work,xino=off)
+/dev/sda1 on /boot type ext4 (rw,noatime)
+/dev/sda1 on /boot type ext4 (rw,noatime)
+tmpfs on /dev type tmpfs (rw,nosuid,noexec,noatime,size=512k,mode=755)
+devpts on /dev/pts type devpts (rw,nosuid,noexec,noatime,mode=600,ptmxmode=000)
+debugfs on /sys/kernel/debug type debugfs (rw,nosuid,nodev,noexec,noatime)
+bpffs on /sys/fs/bpf type bpf (rw,nosuid,nodev,noexec,noatime,mode=700)
+=== RECOVERY CHECK ===
+/root/csc579/trial2/control.txt: OK
+7112 /root/csc579/trial2/active-write.txt
+=== UPTIME ===
+1271.07 1123.69
+

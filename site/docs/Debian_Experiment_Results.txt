@@ -1,0 +1,142 @@
+CSC 579 - Debian 13.7 experiment results
+Course: Overlay and Peer-to-peer Networking
+Compiled December 6, 2026 (America/Vancouver). Raw timestamps are preserved below.
+
+Purpose and environment
+Evaluate a conventional writable ext4 root as a host for remote edge/overlay peers.
+VirtualBox, 1 GiB configured RAM, Debian graphical desktop, swap enabled.
+Baseline observations date from November 16-17 UTC; abrupt recovery logs from December 4 UTC.
+
+Observed results
+- Baseline systemd-analyze boot totals: 24.007 s and 29.303 s.
+- Baseline free -m: 679 MiB used RAM, 208 MiB used swap in one observation.
+- Root filesystem: /dev/sda1, writable ext4; about 5.2 GiB used on a 19 GiB filesystem.
+- Normal-reboot persistence verification was recorded as passed in the project README.
+- Abrupt power-off trial 1: saved control SHA-256 OK, writable root recovered, boot total 17.369 s.
+- Abrupt power-off trial 2 during active writes: control SHA-256 OK, 305 lines survived, boot total 13.882 s.
+- Both downloaded control payloads were independently rehashed on the host on December 6. Their SHA-256 hashes match the saved before.sha256 and control.sha256 records.
+
+Trial 1 control SHA-256
+22d221eae64587797b703c04d5c6857bf7c0118cbb9109218c4fe94476d15a59
+Trial 2 control SHA-256
+4db871cf81ea2f8da7705c8b3278c6c20c5be5738621547953e0702a17cda769
+
+Interpretation
+Debian returned after both recorded abrupt power-offs and retained the sampled control data.
+305 surviving lines are an observed count. Attempted writes were not counted, so loss percentage cannot be calculated.
+The boot observations use different run conditions and are reported individually.
+
+Raw source extracts follow. The evidence ZIP includes the original payloads, hash files, 305-line write file, baseline records, and recovery logs.
+
+--- debian-baseline.txt ---
+=== DATE ===
+2026-11-17T01:02:25+00:00
+=== OS ===
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+=== KERNEL ===
+6.12.116+deb13-amd64
+=== RAM ===
+               total        used        free      shared  buff/cache   available
+Mem:             967         679          89           2         342         288
+Swap:           1100         208         892
+=== FILESYSTEM ===
+TARGET SOURCE    FSTYPE OPTIONS
+/      /dev/sda1 ext4   rw,relatime,errors=remount-ro
+=== BOOT TIME ===
+Startup finished in 5.556s (kernel) + 23.746s (userspace) = 29.303s 
+graphical.target reached after 23.746s in userspace.
+=== STORAGE ===
+Filesystem     Type      Size  Used Avail Use% Mounted on
+udev           devtmpfs  448M     0  448M   0% /dev
+tmpfs          tmpfs      97M  1.2M   96M   2% /run
+/dev/sda1      ext4       19G  5.2G   13G  30% /
+tmpfs          tmpfs     484M   12K  484M   1% /dev/shm
+tmpfs          tmpfs     5.0M  8.0K  5.0M   1% /run/lock
+tmpfs          tmpfs     1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+tmpfs          tmpfs     484M   16K  484M   1% /tmp
+tmpfs          tmpfs      97M   92K   97M   1% /run/user/1000
+
+
+--- debian_20261116T235802Z_baseline.txt ---
+timestamp_utc=2026-11-16T23:58:02Z
+label=debian
+hostname=Debian-Edge-Baseline
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+VERSION_ID="13"
+ID=debian
+kernel=6.12.116+deb13-amd64
+machine=x86_64
+MemTotal:         990644 kB
+MemAvailable:     333520 kB
+uptime_seconds=1672.39
+[mount_root]
+/dev/sda1 on / type ext4 (rw,relatime,errors=remount-ro)
+[disk]
+Filesystem     1K-blocks    Used Available Use% Mounted on
+/dev/sda1       19353424 5387632  12957360  30% /
+[boot_analysis]
+Startup finished in 4.928s (kernel) + 19.078s (userspace) = 24.007s 
+graphical.target reached after 19.077s in userspace.
+
+
+--- debian_20261117T001208Z_baseline.txt ---
+timestamp_utc=2026-11-17T00:12:08Z
+label=debian
+hostname=Debian-Edge-Baseline
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+VERSION_ID="13"
+ID=debian
+kernel=6.12.116+deb13-amd64
+machine=x86_64
+MemTotal:         990644 kB
+MemAvailable:     277204 kB
+uptime_seconds=201.22
+[mount_root]
+/dev/sda1 on / type ext4 (rw,relatime,errors=remount-ro)
+[disk]
+Filesystem     1K-blocks    Used Available Use% Mounted on
+/dev/sda1       19353424 5404256  12940736  30% /
+[boot_analysis]
+Startup finished in 5.556s (kernel) + 23.746s (userspace) = 29.303s 
+graphical.target reached after 23.746s in userspace.
+
+
+--- trial1-after.txt ---
+=== DEBIAN ABRUPT SHUTDOWN TRIAL 1 ===
+2026-12-04T22:11:28+00:00
+=== SHA256 INTEGRITY ===
+results/debian/powerloss-test/test.txt: OK
+=== ROOT FILESYSTEM ===
+TARGET SOURCE    FSTYPE OPTIONS
+/      /dev/sda1 ext4   rw,relatime,errors=remount-ro
+=== BOOT PERFORMANCE ===
+Startup finished in 2.855s (kernel) + 14.513s (userspace) = 17.369s 
+graphical.target reached after 14.513s in userspace.
+=== KERNEL FILESYSTEM MESSAGES ===
+Dec 04 21:47:27 Debian-Edge-Baseline kernel: EXT4-fs (sda1): mounted filesystem d7defbc5-6979-462c-ad49-396310df9527 ro with ordered data mode. Quota mode: none.
+Dec 04 21:47:27 Debian-Edge-Baseline kernel: EXT4-fs (sda1): re-mounted d7defbc5-6979-462c-ad49-396310df9527 r/w.
+
+
+--- recovery.txt ---
+=== DEBIAN ACTIVE-WRITE RECOVERY ===
+2026-12-04T22:34:51+00:00
+=== CHECKSUM ===
+results/debian/powerloss-test/trial2/control.txt: OK
+=== WRITTEN RECORDS ===
+305 results/debian/powerloss-test/trial2/active-write.txt
+=== FILESYSTEM ===
+TARGET SOURCE    FSTYPE OPTIONS
+/      /dev/sda1 ext4   rw,relatime,errors=remount-ro
+=== BOOT TIME ===
+Startup finished in 2.866s (kernel) + 11.015s (userspace) = 13.882s 
+graphical.target reached after 11.015s in userspace.
+
