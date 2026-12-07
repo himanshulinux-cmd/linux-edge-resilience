@@ -1,10 +1,218 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edge Linux Resilience | CSC 579</title><style>:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}*{box-sizing:border-box}body{margin:0;background:#0d1522;color:#eaf0f7;line-height:1.65}a{color:#82dbcb}header,main,footer{max-width:1050px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #24364c}nav a{margin-left:16px;font-size:.9rem}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.2}h2{margin-top:45px}.muted{color:#aabacd}.eyebrow{color:#82dbcb;font-size:.82rem;letter-spacing:.1em;font-weight:700}.hero{padding:65px 0 35px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.card{padding:20px;border:1px solid #2c3f57;border-radius:14px;background:#172536}.tag{color:#f6c878}.done{color:#8adcb0}ul{padding-left:22px}footer{border-top:1px solid #24364c;color:#aabacd;font-size:.85rem}code{background:#24364c;padding:2px 6px;border-radius:4px}@media(max-width:650px){header{display:block}nav a{margin:0 12px 0 0}}</style></head><body><header><strong>CSC 579 · Overlay and Peer-to-peer Networking</strong><nav><a href="#scope">Scope</a><a href="#progress">Progress</a><a href="#updates">Updates</a><a href="#logbook">Logbook</a></nav></header><main><section class="hero"><div class="eyebrow">UNIVERSITY OF VICTORIA · FALL 2026</div><h1>Evaluating IoT/Edge Linux Distributions for Resilient Remote Deployment</h1><p class="muted">A comparative study of conventional writable, read-only-base and diskless Linux deployment approaches on resource-constrained edge nodes.</p><p>Student: Himanshu Kaushik · CSC 579 Overlay and Peer-to-peer Networking</p></section><section id="scope"><h2>Research approach</h2><div class="cards"><div class="card"><h3>Debian 13</h3><p>Conventional writable Linux baseline.</p><p class="done">Experiment completed</p></div><div class="card"><h3>OpenWrt</h3><p>SquashFS read-only base + writable overlay.</p><p class="done">Experiment completed</p></div><div class="card"><h3>Diskless Alpine Linux</h3><p>Diskless / RAM-based deployment and configuration persistence.</p><p class="done">Initial experiment completed</p></div></div><p>Initial experiments completed for all three distributions. Alpine was tested on December 6, 2026 with one clean reboot and two controlled abrupt VM power-offs. Guest RAM constraint: 1 GiB.</p></section><section id="progress"><h2>Current experiment status</h2><p class="muted">Updated December 6, 2026.</p><ul><li><strong>Debian 13 — completed.</strong> Baseline recorded with 1 GiB configured guest RAM. Two boot observations were 24.007 s and 29.303 s. The recorded root filesystem is writable ext4. SHA-256 verification after a normal reboot passed.</li><li><strong>OpenWrt 25.12.6 — completed.</strong> Local results record a read-only SquashFS base at <code>/rom</code>, an ext4 writable overlay, and approximately 40.8 MiB used RAM in one observation. The recorded recovery check reports <code>control.txt: OK</code> and 7,112 lines in the active-write file.</li><li><strong>Diskless Alpine Linux 3.25.0 — initial experiment completed.</strong> Root verified as <code>tmpfs</code> with 1 GiB configured guest RAM and no swap. One baseline observation used approximately 67.9 MiB RAM. Configuration saved with <code>lbu</code> passed SHA-256 verification after one clean reboot and two abrupt VM power-offs. Uncommitted RAM files disappeared. The synced disk control passed both abrupt trials, while active unsynced writes were lost. In the second trial, a pre-crash sample had 62 newline-terminated lines; recovery retained one valid line plus 285 zero bytes. ext4 journal recovery completed.</li></ul><p>Completion status follows the project owner’s December 6 update and available local records. These are individual observations. Alpine used a console session, while the Debian baseline used a graphical session. The trial set does not establish a statistical ranking or hardware power-loss behavior, and no comparable Alpine boot-time measurement was collected. The OpenWrt log does not document the shutdown procedure, so a controlled abrupt-shutdown outcome still needs its procedure and evidence.</p></section><section id="updates"><h2>Project updates</h2><div class="cards"><div class="card"><h3>Alpine experiment results</h3><p>Diskless baseline, saved configuration recovery, and unsynced-write loss · December 6, 2026.</p><a href="docs/Alpine_Experiment_2026-12-06.txt">View experiment record</a></div><div class="card"><h3>Bi-weekly update 1</h3><p>Retrospective research/design update · prepared November 16, 2026.</p><a href="docs/CSC579_Update_1.pdf">View PDF</a></div><div class="card"><h3>Bi-weekly update 2</h3><p>Retrospective testbed and script-validation update · prepared November 16, 2026.</p><a href="docs/CSC579_Update_2.pdf">View PDF</a></div></div></section><section id="logbook"><h2>Logbook and source code</h2><p>Dated progress entries, baseline scripts, and raw results are maintained in the source repository. Source code and research evidence are kept separate from published website content.
-<p id="repo">
-CSC 579 Overlay and Peer-to-peer Networking
-  Source Code:
-  <a href="https://github.com/himanshulinux-cmd/linux-edge-resilience"
-     target="_blank" rel="noopener noreferrer">
-    View GitHub Repository
-  </a>
-</p>
-Next milestone: assemble the final cross-distribution comparison and report, with matched workloads and clearly documented shutdown procedures.</p></section></main><footer>CSC 579 · Results will be published only after successful execution and verification.</footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Measured Debian, OpenWrt and diskless Alpine Linux experiments on edge-node recovery, configuration persistence and resource use, with downloadable evidence.">
+  <title>Edge Linux Resilience | CSC 579</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0d1522; color: #eaf0f7; line-height: 1.65; }
+    a { color: #82dbcb; text-underline-offset: 3px; }
+    a:focus-visible, summary:focus-visible { outline: 2px solid #f6c878; outline-offset: 5px; }
+    header, main, footer { max-width: 1120px; margin: auto; padding: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid #24364c; }
+    nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: .9rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.2; max-width: 950px; }
+    h2 { font-size: 1.7rem; margin: 0 0 18px; line-height: 1.3; }
+    h3 { margin: 0 0 12px; line-height: 1.4; }
+    p { margin: 0 0 16px; }
+    section { scroll-margin-top: 24px; margin-bottom: 56px; }
+    .hero { padding: 48px 0 12px; margin-bottom: 36px; }
+    .muted, .note { color: #aabacd; }
+    .eyebrow { color: #82dbcb; font-size: .82rem; letter-spacing: .1em; font-weight: 700; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .card { padding: 24px; border: 1px solid #2c3f57; border-radius: 14px; background: #172536; }
+    .done { color: #8adcb0; font-weight: 650; }
+    .highlight { padding: 20px 24px; border-left: 3px solid #82dbcb; background: #142233; margin-top: 22px; }
+    .highlight p:last-child, .card p:last-child { margin-bottom: 0; }
+    ul, ol { padding-left: 23px; }
+    li { margin-bottom: 9px; }
+    code { background: #24364c; padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+    .table-wrap { overflow-x: auto; border: 1px solid #2c3f57; border-radius: 12px; margin-bottom: 16px; }
+    table { border-collapse: collapse; min-width: 740px; width: 100%; text-align: left; }
+    caption { text-align: left; padding: 18px; font-weight: 650; background: #172536; }
+    th, td { vertical-align: top; padding: 15px 18px; border-top: 1px solid #2c3f57; }
+    thead th { color: #82dbcb; }
+    tbody th { width: 22%; }
+    .result { margin-top: 28px; }
+    .result h3 { font-size: 1.3rem; }
+    details { border-top: 1px solid #2c3f57; padding-top: 14px; margin-top: 18px; }
+    summary { cursor: pointer; color: #82dbcb; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0d1522; padding: 18px; border-radius: 8px; font-size: .85rem; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 18px 0 0; }
+    footer { border-top: 1px solid #24364c; color: #aabacd; font-size: .85rem; }
+    @media (max-width: 650px) { header, main, footer { padding: 20px; } .hero { padding-top: 30px; } .card { padding: 20px; } section { margin-bottom: 40px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>CSC 579 · Overlay and Peer-to-peer Networking</strong>
+    <nav aria-label="Main navigation">
+      <a href="#purpose">Purpose</a><a href="#method">Method</a><a href="#progress">Results</a><a href="#evidence">Evidence</a><a href="#updates">Updates</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">UNIVERSITY OF VICTORIA · FALL 2026</p>
+      <h1>Evaluating IoT/Edge Linux Distributions for Resilient Remote Deployment</h1>
+      <p class="muted">Experimental results for conventional writable Debian, OpenWrt’s read-only base with writable overlay, and diskless Alpine Linux.</p>
+      <p>Student · Himanshu Kaushik<br>Course · CSC 579 Overlay and Peer-to-peer Networking</p>
+      <div class="highlight"><p class="done">Experiments completed on all three operating systems</p><p>Baseline measurements, filesystem inspection, restart recovery and SHA-256 checks are documented below. Updated December 6, 2026.</p></div>
+    </section>
+
+    <section id="purpose">
+      <h2>Why are we doing this?</h2>
+      <p>Remote edge devices can operate with limited RAM, limited storage and unreliable power. When a device fails to restart, an administrator may need to travel to it. When its saved state is damaged, it can lose the configuration needed to provide a service.</p>
+      <p>In an overlay or peer-to-peer network, an edge device may act as a peer, gateway, cache or relay. Its outage can remove a participant or interrupt a forwarding path. Recovering the operating system and retaining the right configuration are prerequisites for the node to reconnect and resume its role.</p>
+      <p><strong>Research question</strong><br>How do writable-root, read-only-base and diskless Linux deployment designs affect resource use, saved-data integrity and recovery after restart or abrupt power interruption?</p>
+      <div class="cards">
+        <div class="card"><h3>Return to service</h3><p>Check that the VM boots again and exposes its expected filesystem after interruption.</p></div>
+        <div class="card"><h3>Retain essential state</h3><p>Verify saved control data with SHA-256 and examine how deliberately saved configuration survives.</p></div>
+        <div class="card"><h3>Understand write loss</h3><p>Interrupt active writes and inspect the recovered file to distinguish saved state from data still awaiting persistence.</p></div>
+      </div>
+      <p class="note" style="margin-top:18px">The measurements cover the operating-system layer. Overlay routing, DHT lookup success, peer rejoin time and network message delivery were outside the experiment scope.</p>
+    </section>
+
+    <section id="scope">
+      <h2>Three deployment architectures</h2>
+      <div class="cards">
+        <div class="card"><h3>Debian 13.7</h3><p>A general-purpose graphical Linux installation with a writable ext4 root. System and application state are stored on disk.</p><p class="done">Baseline and two abrupt-shutdown recovery trials completed</p></div>
+        <div class="card"><h3>OpenWrt 25.12.6</h3><p>A read-only SquashFS base at <code>/rom</code> combined with an ext4 writable overlay for changes.</p><p class="done">Baseline, filesystem inspection and active-write recovery experiment completed</p></div>
+        <div class="card"><h3>Diskless Alpine 3.25.0</h3><p>The ISO boots a RAM-based <code>tmpfs</code> root. Selected configuration is saved to an ext4 persistence disk using <code>lbu</code>.</p><p class="done">Baseline, one clean reboot and two abrupt-shutdown trials completed</p></div>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2>What we tested</h2>
+      <p>Oracle VirtualBox on a Windows host supplied the test environment. Each guest had 1 GiB configured RAM. Debian used a graphical session and swap; OpenWrt and Alpine used console environments.</p>
+      <ol>
+        <li><strong>Capture the baseline.</strong> Record OS and kernel information, RAM use, mounts and disk usage. Use <code>systemd-analyze</code> for Debian’s available boot measurements.</li>
+        <li><strong>Save a control.</strong> Create a known file and record its SHA-256 hash. For Alpine, commit selected configuration into an <code>apkovl</code> archive with <code>lbu</code>.</li>
+        <li><strong>Exercise restart and power-loss recovery.</strong> Use normal reboot as a control and VirtualBox force power-off for abrupt interruption, including trials with active file writes.</li>
+        <li><strong>Inspect the recovered state.</strong> Check boot and mounts, verify the control checksum, inspect surviving write records, and examine filesystem recovery messages where collected.</li>
+      </ol>
+      <p>The script framework also passed baseline creation, matching-checksum verification and deliberate modified-payload detection in a development smoke test. Its output and shell scripts are included in the evidence download.</p>
+    </section>
+
+    <section id="progress">
+      <h2>Measured results across all three OS</h2>
+      <div class="table-wrap" tabindex="0" aria-label="Scrollable experiment comparison">
+        <table>
+          <caption>Recorded observations from the completed experiments</caption>
+          <thead><tr><th scope="col">Measurement</th><th scope="col">Debian 13.7</th><th scope="col">OpenWrt 25.12.6</th><th scope="col">Diskless Alpine 3.25.0</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Runtime root</th><td>Writable ext4</td><td>SquashFS base + ext4 writable overlay</td><td>RAM-based tmpfs; separate ext4 persistence volume</td></tr>
+            <tr><th scope="row">Used RAM snapshot</th><td>679 MiB; graphical session</td><td>41,764 KiB ≈ 40.8 MiB</td><td>69,536 KiB ≈ 67.9 MiB</td></tr>
+            <tr><th scope="row">Swap snapshot</th><td>208 MiB used</td><td>None</td><td>None</td></tr>
+            <tr><th scope="row">Storage observation</th><td>About 5.2 GiB used on a 19 GiB root filesystem</td><td>6.0 MiB /rom; 86.4 MiB overlay with 280 KiB used</td><td>About 11.5 MiB used in root tmpfs; 512 MiB virtual persistence disk</td></tr>
+            <tr><th scope="row">Baseline boot observations</th><td>24.007 s and 29.303 s</td><td>Comparable boot duration unmeasured</td><td>Comparable boot duration unmeasured</td></tr>
+            <tr><th scope="row">Recovery boot observations</th><td>17.369 s and 13.882 s</td><td>Guest restarted; recovery check captured</td><td>Guest restarted after a clean reboot and both power-offs</td></tr>
+            <tr><th scope="row">Saved control integrity</th><td>SHA-256 passed in both abrupt trials</td><td>Captured recovery check reports control.txt OK</td><td>Configuration SHA-256 passed after clean reboot and both abrupt trials; disk control passed both abrupt trials</td></tr>
+            <tr><th scope="row">Active-write recovery</th><td>305 surviving lines</td><td>7,112 surviving lines</td><td>Trial 1 file absent. Trial 2 retained one valid line plus 285 zero bytes after a 62-line pre-crash sample.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">RAM and storage values are individual snapshots. Guest workloads, swap configuration and write pacing differ. Surviving line counts do not establish relative throughput or durability. Debian boot totals use systemd instrumentation; OpenWrt’s exported uptime is elapsed running time at observation.</p>
+
+      <article class="card result" id="debian-results">
+        <h3>Debian — successful recovery in both abrupt trials</h3>
+        <p>The November baseline established Debian 13.7, kernel <code>6.12.116+deb13-amd64</code>, and a writable ext4 root under the memory constraint. The December 4 UTC recovery logs document both abrupt-shutdown trials.</p>
+        <ul>
+          <li><strong>Trial 1.</strong> The saved test file passed SHA-256 verification. The root filesystem returned read-write. The recorded boot total was 17.369 s.</li>
+          <li><strong>Trial 2 during active writes.</strong> The separate control file passed its checksum. The recovered log contained 305 lines, and the recorded boot total was 13.882 s.</li>
+          <li><strong>Additional verification.</strong> Both downloaded control payloads were rehashed on December 6 and matched their saved checksum files. Normal-reboot persistence was also recorded as passed in the project README.</li>
+        </ul>
+        <p><strong>Finding.</strong> The conventional writable installation recovered and retained the sampled control data in both documented abrupt trials. The total attempted write count was unrecorded, so the 305 lines cannot establish a loss percentage.</p>
+        <details><summary>Read the recovery output</summary><pre>TRIAL 1
+results/debian/powerloss-test/test.txt: OK
+/ on /dev/sda1 — ext4, rw
+Startup finished ... = 17.369s
+
+TRIAL 2
+results/debian/powerloss-test/trial2/control.txt: OK
+305 results/debian/powerloss-test/trial2/active-write.txt
+Startup finished ... = 13.882s</pre></details>
+        <p class="links"><a href="docs/Debian_Experiment_Results.txt">Debian results and raw log extracts</a><a href="docs/CSC579_Experiment_Evidence.zip">Download payloads, checksums and original logs</a></p>
+      </article>
+
+      <article class="card result" id="openwrt-results">
+        <h3>OpenWrt — base/overlay architecture verified and control retained</h3>
+        <p>The December 5 UTC export identifies OpenWrt 25.12.6, revision <code>r33311-981c978eff</code>, on x86_64. Mount output confirms read-only SquashFS at <code>/rom</code>, ext4 at <code>/overlay</code>, and the combined overlay root.</p>
+        <ul>
+          <li><strong>Resource observation.</strong> The guest reported 1,009,852 KiB total RAM, 41,764 KiB used, and no swap. The read-only base occupied 6.0 MiB, and the writable overlay had 280 KiB used.</li>
+          <li><strong>Active-write interruption and recovery.</strong> The recorded control-file check passed, and 7,112 lines remained in the active-write file after the guest returned.</li>
+          <li><strong>Procedure record.</strong> The researcher’s final presentation notes describe the interruption and report that BusyBox rejected <code>sleep 0.1</code>. The write loop therefore ran without its intended delay.</li>
+        </ul>
+        <p><strong>Finding.</strong> The selected read-only-base architecture was confirmed, and sampled persistent control data remained intact in the recorded recovery. The raw export contains the post-recovery output; the shutdown method and sleep issue are documented in the accompanying researcher narrative.</p>
+        <details><summary>Read the filesystem and recovery output</summary><pre>/dev/root on /rom type squashfs (ro,...)
+/dev/loop0 on /overlay type ext4 (rw,...)
+overlayfs:/overlay on / type overlay (rw,...)
+
+/root/csc579/trial2/control.txt: OK
+7112 /root/csc579/trial2/active-write.txt</pre></details>
+        <p class="links"><a href="docs/OpenWrt_Experiment_Results.txt">OpenWrt results and original command output</a><a href="docs/CSC579_Experiment_Evidence.zip">Download original export and method notes</a></p>
+      </article>
+
+      <article class="card result" id="alpine-results">
+        <h3>Alpine — saved configuration recovered while unsaved writes were lost</h3>
+        <p>The December 6 local experiment used Alpine 3.25.0 with kernel <code>7.3.7-1-virt</code>, one CPU, 1 GiB RAM and a new 512 MiB virtual disk. The official virtual ISO checksum was verified before boot. Root remained <code>tmpfs</code>; <code>lbu</code> saved selected configuration to the ext4 disk.</p>
+        <ul>
+          <li><strong>Clean reboot.</strong> The committed configuration and hostname returned, the control checksum passed, and uncommitted files in <code>/root</code> and <code>/tmp</code> disappeared.</li>
+          <li><strong>Abrupt trial 1.</strong> The saved configuration and synced disk control passed their checksums. An uncommitted configuration edit was discarded, and the unsynced active-write file was absent.</li>
+          <li><strong>Abrupt trial 2.</strong> The synced starting file contained one line. A pre-crash sample recorded 62 newline-terminated lines during appends. Recovery retained one valid line in a 287-byte file containing 285 NUL bytes.</li>
+          <li><strong>Filesystem recovery.</strong> Kernel messages reported ext4 recovery required and recovery complete in both abrupt trials.</li>
+        </ul>
+        <p><strong>Finding.</strong> Explicitly saved diskless configuration survived this test set. RAM changes and unsynced disk writes could be discarded or zero-filled following power loss.</p>
+        <details><summary>Read the serial recovery output</summary><pre>CLEAN REBOOT
+/etc/csc579/control.txt: OK
+ROOT_VOLATILE_ABSENT
+TMP_VOLATILE_ABSENT
+
+SECOND ABRUPT RECOVERY
+/etc/csc579/control.txt: OK
+/media/sda1/disk-control.txt: OK
+1 /media/sda1/active-write-trial2.txt
+file size: 287 bytes; NUL bytes: 285
+EXT4-fs (sda1): recovery complete</pre></details>
+        <p class="links"><a href="docs/Alpine_Experiment_Results.txt">Alpine results and full readable serial transcript</a><a href="docs/Alpine_Experiment_2026-12-06.txt">Concise Alpine experiment record</a></p>
+      </article>
+    </section>
+
+    <section id="findings">
+      <h2>What the experiments establish</h2>
+      <p>All three guests returned in the recorded recovery scenarios and retained the sampled saved control data. Their storage designs determine where changes live and how persistence is managed. Debian writes to its conventional disk root; OpenWrt places changes over a read-only base; diskless Alpine restores deliberately saved configuration into a RAM root.</p>
+      <p>The Alpine trials also show that successful OS recovery can coexist with loss of active unsynced data. For remote peer infrastructure, essential identity and configuration need an explicit persistence strategy, while rebuildable caches and temporary state can follow a different lifecycle.</p>
+      <p class="note">These VM trials support the recorded outcomes. Differing workloads and a small trial set leave overall reliability rankings, hardware power-loss behavior and end-to-end overlay recovery time for further study.</p>
+    </section>
+
+    <section id="evidence">
+      <h2>Results and proof</h2>
+      <p>Each OS has a public text record containing its measured values, method, source provenance and command output. The downloadable evidence bundle includes Debian payloads and hashes, original recovery logs, the OpenWrt export and method notes, the Alpine serial transcript, and the original measurement scripts.</p>
+      <div class="cards">
+        <div class="card"><h3>Debian evidence</h3><p>Baseline records, two abrupt-recovery logs, two matching control hashes and the 305-line recovered write file.</p><a href="docs/Debian_Experiment_Results.txt">Open Debian evidence</a></div>
+        <div class="card"><h3>OpenWrt evidence</h3><p>OS identity, RAM/storage output, mount structure, passing recovery check and 7,112 surviving write records.</p><a href="docs/OpenWrt_Experiment_Results.txt">Open OpenWrt evidence</a></div>
+        <div class="card"><h3>Alpine evidence</h3><p>Verified ISO identity, baseline, lbu archive creation, clean-reboot checks and both abrupt-shutdown outcomes.</p><a href="docs/Alpine_Experiment_Results.txt">Open Alpine evidence</a></div>
+      </div>
+      <div class="highlight"><p><a href="docs/CSC579_Experiment_Evidence.zip" download>Download the complete experiment evidence bundle (.zip)</a></p><p>The bundle includes a <code>SHA256SUMS.txt</code> manifest for checking the downloaded files.</p></div>
+    </section>
+
+    <section id="updates">
+      <h2>Earlier project updates</h2>
+      <p class="muted">These November 16 reports document earlier research, testbed setup and script validation. The completed experiment results appear above.</p>
+      <div class="cards">
+        <div class="card"><h3>Bi-weekly update 1</h3><p>Retrospective research and design update.</p><a href="docs/CSC579_Update_1.pdf">View PDF</a></div>
+        <div class="card"><h3>Bi-weekly update 2</h3><p>Retrospective testbed and script-validation update.</p><a href="docs/CSC579_Update_2.pdf">View PDF</a></div>
+      </div>
+    </section>
+
+    <section id="logbook">
+      <h2>Source code and research records</h2>
+      <p>Measurement and checksum scripts, dated project records and website source are maintained in the project repository. The evidence bundle preserves the supplied local records behind this results page.</p>
+      <a href="https://github.com/himanshulinux-cmd/linux-edge-resilience" target="_blank" rel="noopener noreferrer">View GitHub repository</a>
+    </section>
+  </main>
+  <footer>Himanshu Kaushik · CSC 579 Overlay and Peer-to-peer Networking · Experimental record updated December 6, 2026</footer>
+</body>
+</html>
