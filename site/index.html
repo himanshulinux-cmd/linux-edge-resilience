@@ -43,23 +43,37 @@
     pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0d1522; padding: 18px; border-radius: 8px; font-size: .85rem; }
     .links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 18px 0 0; }
     footer { border-top: 1px solid #24364c; color: #aabacd; font-size: .85rem; }
+    .quick-links { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0; }
+    .quick-links a { padding:10px 16px; border:1px solid #416179; border-radius:8px; text-decoration:none; background:#172536; font-weight:600; }
+    .quick-links a:hover { background:#24364c; }
+    .conditions { margin-top:22px; }
+    .conditions table { min-width:0; table-layout:fixed; font-size:.94rem; }
+    .conditions th { width:26%; }
+    .conditions td, .conditions th { overflow-wrap:anywhere; }
+    .conditions caption { background:#203349; }
+    .badge { display:inline-block; padding:3px 10px; border:1px solid #416179; border-radius:30px; color:#b7e8df; font-size:.78rem; margin-bottom:10px; }
+    .skip-link { position:absolute; left:20px; top:-80px; background:#172536; padding:10px; z-index:10; }
+    .skip-link:focus { top:10px; }
+    @media (max-width:650px) { .conditions th,.conditions td { padding:12px; } .conditions th { width:30%; } }
     @media (max-width: 650px) { header, main, footer { padding: 20px; } .hero { padding-top: 30px; } .card { padding: 20px; } section { margin-bottom: 40px; } }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to project content</a>
   <header>
     <strong>CSC 579 · Overlay and Peer-to-peer Networking</strong>
     <nav aria-label="Main navigation">
       <a href="#purpose">Purpose</a><a href="#deliverables">Documents</a><a href="#logbook">Logbook</a><a href="#method">Method</a><a href="#progress">Results</a><a href="#evidence">Evidence</a><a href="#updates">Updates</a><a href="#sources">Sources</a><a href="#code">Code</a>
     </nav>
   </header>
-  <main>
+  <main id="main-content">
     <section class="hero">
       <p class="eyebrow">UNIVERSITY OF VICTORIA · FALL 2026</p>
       <h1>Evaluating IoT/Edge Linux Distributions for Resilient Remote Deployment</h1>
       <p class="muted">Experimental results for conventional writable Debian, OpenWrt’s read-only base with writable overlay, and diskless Alpine Linux.</p>
       <p>Student · Himanshu Kaushik<br>Course · CSC 579 Overlay and Peer-to-peer Networking<br>Instructor · Dr. Jianping Pan</p>
-      <div class="highlight"><p class="done">Experiments completed on all three operating systems</p><p>Baseline measurements, filesystem inspection, restart recovery and SHA-256 checks are documented below. Updated December 6, 2026.</p></div>
+      <div class="highlight"><p class="done">Experiments completed on all three operating systems</p><p>Baseline measurements, filesystem inspection, restart recovery and SHA-256 checks are documented below. Filesystem settings and synchronization procedure reviewed December 10, 2026. Original experiment dates are retained below.</p></div>
+      <div class="quick-links" aria-label="Project shortcuts"><a href="#progress">Compare all three systems</a><a href="#test-conditions">Check test conditions</a><a href="#evidence">Inspect the evidence</a></div>
     </section>
 
     <section id="purpose">
@@ -95,6 +109,7 @@
       <article class="card result"><h3>December 4 UTC — Debian abrupt-shutdown trials</h3><p>Both abrupt-recovery logs reported passing control checksums. Recovery boot totals were 17.369 s and 13.882 s. The active-write recovery file retained 305 lines.</p><a href="#debian-results">Read the Debian trial results</a></article>
       <article class="card result"><h3>December 5 UTC — OpenWrt results export</h3><p>The export captured OpenWrt 25.12.6, its SquashFS base and ext4 overlay, a passing control checksum and 7,112 surviving write records. The researcher’s method notes record the interruption and the rejected fractional-sleep delay.</p><a href="#openwrt-results">Read the OpenWrt trial results</a></article>
       <article class="card result"><h3>December 6 local / December 7 UTC — Alpine experiment</h3><p>Created a separate 1 GiB VM, verified the official ISO, and configured lbu persistence on a new ext4 disk. One clean reboot and two abrupt-power-off trials restored saved configuration. Unsaved RAM changes disappeared and unsynced disk writes were lost or zero-filled. The experiment transcript and evidence bundle were published.</p><a href="#alpine-results">Read the Alpine trial results</a></article>
+      <article class="card result"><h3>December 10 — filesystem and procedure audit</h3><p>Checked the original Debian recovery logs and OpenWrt export against the documented test commands. Added exact mount options, Debian’s observed ordered-data mode, the uncaptured OpenWrt journal mode, and the control-file sync sequence beside the results. Updated the final report and improved result navigation.</p></article>
       <p class="links"><a href="docs/CSC579_Project_Logbook.txt">Download consolidated logbook</a><a href="https://github.com/himanshulinux-cmd/linux-edge-resilience/tree/main/logbook">Open repository logbook</a></p>
     </section>
 
@@ -119,6 +134,30 @@
       <p>The script framework also passed baseline creation, matching-checksum verification and deliberate modified-payload detection in a development smoke test. Its output and shell scripts are included in the evidence download.</p>
     </section>
 
+    <section id="test-conditions">
+      <h2>Read the recovery results with their test conditions</h2>
+      <p>Filesystem policy and the point at which writes are synchronized affect recovery. The Debian and OpenWrt result panels below now show their exact recorded mount options and the documented synchronization sequence.</p>
+      <div class="highlight"><p><strong>Evidence boundary.</strong> Mount options and checksum outcomes come from the original command output. The <code>sync</code> sequence comes from the contemporaneous experiment instructions and researcher method notes. The supplied Debian/OpenWrt exports do not include a continuous pre-cut command trace or a recorded sync-completion timestamp.</p><p>The active-write loops contain no explicit per-record <code>sync</code> or <code>fsync</code>. Their surviving line counts describe these runs. They cannot isolate the effect of the OS from filesystem settings, buffering or different write pacing.</p></div>
+      <details><summary>Documented control and active-write procedure</summary><p>For each system, create the trial-2 control file, save its hash, run <code>sync</code>, then start the append loop and interrupt the VM. The two directories below identify the commands in the original instructions.</p><pre>DEBIAN — results/debian/powerloss-test/trial2
+echo "Protected control data" &gt; control.txt
+sha256sum control.txt &gt; control.sha256
+sync
+while true; do
+  date -Is &gt;&gt; active-write.txt
+  sleep 0.1
+done
+
+OPENWRT — /root/csc579/trial2
+echo "Control data" &gt; control.txt
+sha256sum control.txt &gt; control.sha256
+sync
+while true; do
+  date &gt;&gt; active-write.txt
+  sleep 0.1
+done</pre><p class="note">Paths are shortened here for readability. On OpenWrt, the researcher’s notes report rejection of the fractional sleep, so the intended pacing was not achieved. These are procedure excerpts, not a replay of the original console session. Debian trial 1 is also described as synchronized in the contemporary procedure record.</p></details>
+      <p class="links"><a href="#debian-results">Debian settings and outcomes</a><a href="#openwrt-results">OpenWrt settings and outcomes</a><a href="https://docs.kernel.org/filesystems/ext4/journal.html">ext4 journal semantics</a><a href="https://man7.org/linux/man-pages/man2/sync.2.html">Linux sync semantics</a></p>
+    </section>
+
     <section id="progress">
       <h2>Measured results across all three OS</h2>
       <div class="table-wrap" tabindex="0" aria-label="Scrollable experiment comparison">
@@ -140,6 +179,7 @@
       <p class="note">RAM and storage values are individual snapshots. Guest workloads, swap configuration and write pacing differ. Surviving line counts do not establish relative throughput or durability. Debian boot totals use systemd instrumentation; OpenWrt’s exported uptime is elapsed running time at observation.</p>
 
       <article class="card result" id="debian-results">
+        <span class="badge">Original recovery logs + retained control payloads</span>
         <h3>Debian — successful recovery in both abrupt trials</h3>
         <p>The November baseline established Debian 13.7, kernel <code>6.12.116+deb13-amd64</code>, and a writable ext4 root under the memory constraint. The December 4 UTC recovery logs document both abrupt-shutdown trials.</p>
         <ul>
@@ -147,10 +187,13 @@
           <li><strong>Trial 2 during active writes.</strong> The separate control file passed its checksum. The recovered log contained 305 lines, and the recorded boot total was 13.882 s.</li>
           <li><strong>Additional verification.</strong> Both downloaded control payloads were rehashed on December 6 and matched their saved checksum files. Normal-reboot persistence was also recorded as passed in the project README.</li>
         </ul>
+<div class="table-wrap conditions"><table><caption>Debian filesystem and write conditions</caption><tbody><tr><th scope="row">Root mount</th><td><code>/dev/sda1 on / type ext4 (rw,relatime,errors=remount-ro)</code></td></tr><tr><th scope="row">Journal observation</th><td>Trial 1 kernel log explicitly reports <code>ro with ordered data mode</code>, then a read-write remount. The trial-2 excerpt records the same root mount options but no journal-mode message.</td></tr><tr><th scope="row">Control sync</th><td>Documented procedure: write control → save SHA-256 → <code>sync</code> → start active writes → VM power-off. Trial 1 is also described as synchronized.</td></tr><tr><th scope="row">Active writes</th><td><code>date -Is &gt;&gt; active-write.txt</code> with intended <code>sleep 0.1</code>. No explicit per-record sync/fsync in the loop.</td></tr><tr><th scope="row">Source</th><td>Original baseline mounts, <code>debian/powerloss-test/trial1-after.txt</code> and <code>trial2/recovery.txt</code> in the evidence bundle. Sync sequence is from the experiment instructions and method notes.</td></tr></tbody></table></div>
         <p><strong>Finding.</strong> The conventional writable installation recovered and retained the sampled control data in both documented abrupt trials. The total attempted write count was unrecorded, so the 305 lines cannot establish a loss percentage.</p>
         <details><summary>Read the recovery output</summary><pre>TRIAL 1
 results/debian/powerloss-test/test.txt: OK
-/ on /dev/sda1 — ext4, rw
+/ on /dev/sda1 — ext4, rw,relatime,errors=remount-ro
+EXT4-fs (sda1): mounted filesystem ... ro with ordered data mode.
+EXT4-fs (sda1): re-mounted ... r/w.
 Startup finished ... = 17.369s
 
 TRIAL 2
@@ -161,6 +204,7 @@ Startup finished ... = 13.882s</pre></details>
       </article>
 
       <article class="card result" id="openwrt-results">
+        <span class="badge">Original export + researcher procedure record</span>
         <h3>OpenWrt — base/overlay architecture verified and control retained</h3>
         <p>The December 5 UTC export identifies OpenWrt 25.12.6, revision <code>r33311-981c978eff</code>, on x86_64. Mount output confirms read-only SquashFS at <code>/rom</code>, ext4 at <code>/overlay</code>, and the combined overlay root.</p>
         <ul>
@@ -168,10 +212,11 @@ Startup finished ... = 13.882s</pre></details>
           <li><strong>Active-write interruption and recovery.</strong> The recorded control-file check passed, and 7,112 lines remained in the active-write file after the guest returned.</li>
           <li><strong>Procedure record.</strong> The researcher’s final presentation notes describe the interruption and report that BusyBox rejected <code>sleep 0.1</code>. The write loop therefore ran without its intended delay.</li>
         </ul>
+<div class="table-wrap conditions"><table><caption>OpenWrt filesystem and write conditions</caption><tbody><tr><th scope="row">Read-only base</th><td><code>/dev/root on /rom type squashfs (ro,relatime,errors=continue)</code></td></tr><tr><th scope="row">Writable volume</th><td><code>/dev/loop0 on /overlay type ext4 (rw,noatime)</code></td></tr><tr><th scope="row">Merged root</th><td><code>overlayfs:/overlay on / type overlay (rw,noatime,lowerdir=/,upperdir=/overlay/upper,workdir=/overlay/work,xino=off)</code></td></tr><tr><th scope="row">Journal observation</th><td>The ext4 journal data mode was <strong>not captured</strong> in the available export. The recorded <code>noatime</code> option does not identify a journal mode.</td></tr><tr><th scope="row">Control sync</th><td>Documented procedure: write control → save SHA-256 → <code>sync</code> → start active writes → VM power-off. The export captures the later checksum result.</td></tr><tr><th scope="row">Active writes</th><td><code>date &gt;&gt; active-write.txt</code>, with no explicit per-record sync/fsync. The researcher reports that <code>sleep 0.1</code> was rejected.</td></tr><tr><th scope="row">Source</th><td>Original <code>openwrt/openwrt_results.txt</code> and <code>researcher-method-notes.txt</code> in the evidence bundle, plus the experiment instructions for the sync sequence.</td></tr></tbody></table></div>
         <p><strong>Finding.</strong> The selected read-only-base architecture was confirmed, and sampled persistent control data remained intact in the recorded recovery. The raw export contains the post-recovery output; the shutdown method and sleep issue are documented in the accompanying researcher narrative.</p>
-        <details><summary>Read the filesystem and recovery output</summary><pre>/dev/root on /rom type squashfs (ro,...)
-/dev/loop0 on /overlay type ext4 (rw,...)
-overlayfs:/overlay on / type overlay (rw,...)
+        <details><summary>Read the filesystem and recovery output</summary><pre>/dev/root on /rom type squashfs (ro,relatime,errors=continue)
+/dev/loop0 on /overlay type ext4 (rw,noatime)
+overlayfs:/overlay on / type overlay (rw,noatime,lowerdir=/,upperdir=/overlay/upper,workdir=/overlay/work,xino=off)
 
 /root/csc579/trial2/control.txt: OK
 7112 /root/csc579/trial2/active-write.txt</pre></details>
@@ -234,6 +279,7 @@ EXT4-fs (sda1): recovery complete</pre></details>
       <h2>Sources and references</h2>
       <p>The proposal identifies the deployment approaches and networking literature used to frame the study. Experimental claims on this page are linked to the collected result records.</p>
       <ul>
+        <li>Linux Kernel documentation, <a href="https://docs.kernel.org/filesystems/ext4/journal.html">ext4 journal and data modes</a>. Linux man-pages, <a href="https://man7.org/linux/man-pages/man2/sync.2.html">sync</a> and <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">fsync</a>.</li>
         <li>Debian Project, official installation, administration and reference documentation. <a href="https://www.debian.org/doc/">Debian documentation</a></li>
         <li>OpenWrt Project, filesystem architecture and read-only base / writable overlay documentation. <a href="https://openwrt.org/docs/techref/filesystems">OpenWrt filesystems</a></li>
         <li>Alpine Linux Wiki, diskless deployment and explicit configuration persistence. <a href="https://wiki.alpinelinux.org/wiki/Diskless_Mode">Diskless Mode</a> · <a href="https://wiki.alpinelinux.org/wiki/Alpine_local_backup">Alpine local backup</a></li>
