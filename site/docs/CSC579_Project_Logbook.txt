@@ -38,3 +38,4 @@ Final written report and submitted presentation/video links need to be supplied 
 
 BOUNDARIES
 Workloads, init systems, swap and write pacing differ across guests. Recorded surviving-line counts and boot observations do not establish an overall performance ranking. The experiment covers VM operating-system recovery; physical storage power loss and overlay protocol rejoin were not measured.
+
