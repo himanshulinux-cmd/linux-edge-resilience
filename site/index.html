@@ -162,14 +162,15 @@
 
     <section id="logbook">
       <h2>Project logbook</h2>
-      <p>Dates below follow the available records. This log was updated through December 21, 2026. The original proposal schedule remains in the proposal PDF; this log records actual progress.</p>
+      <p>Dates below follow the available records. This log was updated through December 10, 2026. The original proposal schedule remains in the proposal PDF; this log records actual progress.</p>
       <article class="card result"><h3>November 16 — testbed and framework</h3><p>Debian 13.7 booted in VirtualBox. The first graphical-session screenshot showed about 1.9 GiB RAM. Portable baseline and checksum scripts were created and smoke-tested in a separate Linux environment. Matching data passed verification and deliberately changed data was detected.</p><a href="https://github.com/himanshulinux-cmd/linux-edge-resilience/blob/main/logbook/2026-11-16.md">Read the original November 16 entry</a></article>
       <article class="card result"><h3>November 16–17 UTC — Debian baseline and persistence</h3><p>The guest was subsequently tested with 1 GiB configured RAM. Baseline logs recorded writable ext4 and boot totals of 24.007 s and 29.303 s. Normal-reboot persistence was recorded as passed in the project README.</p><a href="docs/Debian_Experiment_Results.txt">Read baseline records</a></article>
       <article class="card result"><h3>December 4 UTC — Debian abrupt-shutdown trials</h3><p>Both abrupt-recovery logs reported passing control checksums. Recovery boot totals were 17.369 s and 13.882 s. The active-write recovery file retained 305 lines.</p><a href="#debian-results">Read the Debian trial results</a></article>
       <article class="card result"><h3>December 5 UTC — OpenWrt results export</h3><p>The export captured OpenWrt 25.12.6, its SquashFS base and ext4 overlay, a passing control checksum and 7,112 surviving write records. The researcher’s method notes record the interruption and the rejected fractional-sleep delay.</p><a href="#openwrt-results">Read the OpenWrt trial results</a></article>
       <article class="card result"><h3>December 6 local / December 7 UTC — Alpine experiment</h3><p>Created a separate 1 GiB VM, verified the official ISO, and configured lbu persistence on a new ext4 disk. One clean reboot and two abrupt-power-off trials restored saved configuration. Unsaved RAM changes disappeared and unsynced disk writes were lost or zero-filled. The experiment transcript and evidence bundle were published.</p><a href="#alpine-results">Read the Alpine trial results</a></article>
       <article class="card result"><h3>December 10 — filesystem and procedure audit</h3><p>Checked the original Debian recovery logs and OpenWrt export against the documented test commands. Added exact mount options, Debian’s observed ordered-data mode, the uncaptured OpenWrt journal mode, and the control-file sync sequence beside the results. Updated the final report and improved result navigation.</p></article>
-      <article class="card result"><h3>December 21 — final project update</h3><p>Completed all three operating-system experiments, audited the documented filesystem and sync conditions, and published the final comparison and linked evidence for Debian, OpenWrt and diskless Alpine.</p><a href="docs/CSC579_Final_Project_Update.txt">Read the final project update</a></article>\n      <p class="links"><a href="docs/CSC579_Project_Logbook.txt">Download consolidated logbook</a><a href="https://github.com/himanshulinux-cmd/linux-edge-resilience/tree/main/logbook">Open repository logbook</a></p>
+      <article class="card result"><h3>December 10 — final project update</h3><p>Completed all three operating-system experiments, audited the documented filesystem and sync conditions, and published the final comparison and linked evidence for Debian, OpenWrt and diskless Alpine.</p><a href="docs/CSC579_Final_Project_Update.txt">Read the final project update</a></article>
+      <p class="links"><a href="docs/CSC579_Project_Logbook.txt">Download consolidated logbook</a><a href="https://github.com/himanshulinux-cmd/linux-edge-resilience/tree/main/logbook">Open repository logbook</a></p>
     </section>
 
     <section id="scope">
@@ -360,7 +361,7 @@ EXT4-fs (sda1): recovery complete</pre></details>
       <a href="https://github.com/himanshulinux-cmd/linux-edge-resilience" target="_blank" rel="noopener noreferrer">View GitHub repository</a>
     </section>
   </main>
-  <footer>Himanshu Kaushik · CSC 579 Overlay and Peer-to-peer Networking · Evidence record reviewed December 21, 2026</footer>
+  <footer>Himanshu Kaushik · CSC 579 Overlay and Peer-to-peer Networking · Evidence record reviewed December 10, 2026</footer>
 </body>
 </html>
 
