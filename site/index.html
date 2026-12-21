@@ -107,11 +107,11 @@
   <main id="main-content">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">UNIVERSITY OF VICTORIA <span aria-hidden="true">/</span> FALL 2026 <span aria-hidden="true">/</span> FIELD STUDY 01</p>
+        <p class="eyebrow">UNIVERSITY OF VICTORIA <span aria-hidden="true">/</span> FALL 2026</p>
         <h1>Evaluating IoT/Edge Linux Distributions for Resilient Remote Deployment</h1>
         <p class="muted">What stays on disk, what lives only in memory, and what comes back after a hard stop? A three-system experiment in remote edge-node recovery.</p>
         <p>Himanshu Kaushik<br>CSC 579 · Overlay and Peer-to-peer Networking<br>Instructor · Dr. Jianping Pan</p>
-        <div class="highlight"><p class="done">All three OS experiments complete</p><p>Debian, OpenWrt and diskless Alpine were measured and interrupted in VirtualBox. Read the mount settings beside each result; these short, differently paced trials do not rank filesystem durability.</p></div>
+        <div class="highlight"><p class="done">All three OS experiments complete</p><p>Debian, OpenWrt and diskless Alpine were measured in VirtualBox. The results below report the recovered control data and active-write files for each system, alongside the mount and synchronization conditions documented in the experiment records.</p></div>
         <div class="quick-links" aria-label="Project shortcuts"><a href="#progress">Compare the results</a><a href="#architecture">See the storage paths</a><a href="#evidence">Open the evidence</a></div>
       </div>
       <aside class="hero-panel" aria-label="Experiment summary">
@@ -153,6 +153,7 @@
       <div class="cards">
         <div class="card"><h3>Project proposal</h3><p>Problem, significance, research questions, proposed methods, planned timeline and references.</p><a href="docs/CSC579_Project_Proposal.pdf">Read project proposal PDF</a></div>
         <div class="card"><h3>Bi-weekly updates</h3><p>Two retrospective reports prepared November 16, 2026, covering research/design and testbed/script validation.</p><p><a href="docs/CSC579_Update_1.pdf">Update 1 PDF</a><br><a href="docs/CSC579_Update_2.pdf">Update 2 PDF</a></p></div>
+        <div class="card"><h3>Final project update</h3><p>Final status of the Debian, OpenWrt and diskless Alpine experiments, key recovery observations, evidence links and remaining scope.</p><a href="docs/CSC579_Final_Project_Update.txt">Read final project update</a></div>
         <div class="card"><h3>Project logbook</h3><p>Dated setup, baseline, recovery and publication milestones linked to the available evidence.</p><a href="#logbook">Read dated progress entries</a></div>
         <div class="card"><h3>Implementation and results</h3><p>Shell scripts, original measurements, checksum files, recovery logs and comparative findings.</p><p><a href="#progress">View results</a><br><a href="#code">Open source code</a></p></div>
       </div>
@@ -161,14 +162,14 @@
 
     <section id="logbook">
       <h2>Project logbook</h2>
-      <p>Dates below follow the available records. This log was updated through December 10, 2026. The original proposal schedule remains in the proposal PDF; this log records actual progress.</p>
+      <p>Dates below follow the available records. This log was updated through December 21, 2026. The original proposal schedule remains in the proposal PDF; this log records actual progress.</p>
       <article class="card result"><h3>November 16 — testbed and framework</h3><p>Debian 13.7 booted in VirtualBox. The first graphical-session screenshot showed about 1.9 GiB RAM. Portable baseline and checksum scripts were created and smoke-tested in a separate Linux environment. Matching data passed verification and deliberately changed data was detected.</p><a href="https://github.com/himanshulinux-cmd/linux-edge-resilience/blob/main/logbook/2026-11-16.md">Read the original November 16 entry</a></article>
       <article class="card result"><h3>November 16–17 UTC — Debian baseline and persistence</h3><p>The guest was subsequently tested with 1 GiB configured RAM. Baseline logs recorded writable ext4 and boot totals of 24.007 s and 29.303 s. Normal-reboot persistence was recorded as passed in the project README.</p><a href="docs/Debian_Experiment_Results.txt">Read baseline records</a></article>
       <article class="card result"><h3>December 4 UTC — Debian abrupt-shutdown trials</h3><p>Both abrupt-recovery logs reported passing control checksums. Recovery boot totals were 17.369 s and 13.882 s. The active-write recovery file retained 305 lines.</p><a href="#debian-results">Read the Debian trial results</a></article>
       <article class="card result"><h3>December 5 UTC — OpenWrt results export</h3><p>The export captured OpenWrt 25.12.6, its SquashFS base and ext4 overlay, a passing control checksum and 7,112 surviving write records. The researcher’s method notes record the interruption and the rejected fractional-sleep delay.</p><a href="#openwrt-results">Read the OpenWrt trial results</a></article>
       <article class="card result"><h3>December 6 local / December 7 UTC — Alpine experiment</h3><p>Created a separate 1 GiB VM, verified the official ISO, and configured lbu persistence on a new ext4 disk. One clean reboot and two abrupt-power-off trials restored saved configuration. Unsaved RAM changes disappeared and unsynced disk writes were lost or zero-filled. The experiment transcript and evidence bundle were published.</p><a href="#alpine-results">Read the Alpine trial results</a></article>
       <article class="card result"><h3>December 10 — filesystem and procedure audit</h3><p>Checked the original Debian recovery logs and OpenWrt export against the documented test commands. Added exact mount options, Debian’s observed ordered-data mode, the uncaptured OpenWrt journal mode, and the control-file sync sequence beside the results. Updated the final report and improved result navigation.</p></article>
-      <p class="links"><a href="docs/CSC579_Project_Logbook.txt">Download consolidated logbook</a><a href="https://github.com/himanshulinux-cmd/linux-edge-resilience/tree/main/logbook">Open repository logbook</a></p>
+      <article class="card result"><h3>December 21 — final project update</h3><p>Completed all three operating-system experiments, audited the documented filesystem and sync conditions, and published the final comparison and linked evidence for Debian, OpenWrt and diskless Alpine.</p><a href="docs/CSC579_Final_Project_Update.txt">Read the final project update</a></article>\n      <p class="links"><a href="docs/CSC579_Project_Logbook.txt">Download consolidated logbook</a><a href="https://github.com/himanshulinux-cmd/linux-edge-resilience/tree/main/logbook">Open repository logbook</a></p>
     </section>
 
     <section id="scope">
@@ -359,6 +360,7 @@ EXT4-fs (sda1): recovery complete</pre></details>
       <a href="https://github.com/himanshulinux-cmd/linux-edge-resilience" target="_blank" rel="noopener noreferrer">View GitHub repository</a>
     </section>
   </main>
-  <footer>Himanshu Kaushik · CSC 579 Overlay and Peer-to-peer Networking · Evidence record reviewed December 10, 2026</footer>
+  <footer>Himanshu Kaushik · CSC 579 Overlay and Peer-to-peer Networking · Evidence record reviewed December 21, 2026</footer>
 </body>
 </html>
+
