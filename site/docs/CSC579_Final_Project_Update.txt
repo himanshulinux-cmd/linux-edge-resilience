@@ -5,7 +5,7 @@ Himanshu Kaushik
 
 Project: Evaluating IoT/Edge Linux Distributions for Resilient Remote Deployment
 Status: Three operating-system experiments completed
-Updated: December 21, 2026
+Updated: December 10, 2026
 
 PROJECT PURPOSE
 
