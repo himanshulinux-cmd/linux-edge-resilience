@@ -8,24 +8,28 @@
   <style>
     :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #0d1522; color: #eaf0f7; line-height: 1.65; }
-    a { color: #82dbcb; text-underline-offset: 3px; }
+    body { margin: 0; background: #0c1720; color: #edf2eb; line-height: 1.65; }
+    a { color: #bfe36d; text-underline-offset: 3px; }
     a:focus-visible, summary:focus-visible { outline: 2px solid #f6c878; outline-offset: 5px; }
-    header, main, footer { max-width: 1120px; margin: auto; padding: 24px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid #24364c; }
-    nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: .9rem; }
-    h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.2; max-width: 950px; }
+    header, main, footer { max-width: 1220px; margin: auto; padding: 24px 34px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid #2a3b42; position: sticky; top: 0; z-index: 5; background: #0c1720ee; backdrop-filter: blur(14px); }
+    header strong { letter-spacing: .01em; }
+    nav { display: flex; flex-wrap: wrap; gap: 9px 17px; font-size: .86rem; }
+    nav a { text-decoration: none; color: #c0cbc4; }
+    nav a:hover { color: #bfe36d; }
+    h1 { font-size: clamp(2.25rem, 5.3vw, 4.25rem); letter-spacing: -.045em; line-height: 1.05; max-width: 760px; margin: 18px 0 22px; }
     h2 { font-size: 1.7rem; margin: 0 0 18px; line-height: 1.3; }
     h3 { margin: 0 0 12px; line-height: 1.4; }
     p { margin: 0 0 16px; }
-    section { scroll-margin-top: 24px; margin-bottom: 56px; }
-    .hero { padding: 48px 0 12px; margin-bottom: 36px; }
-    .muted, .note { color: #aabacd; }
-    .eyebrow { color: #82dbcb; font-size: .82rem; letter-spacing: .1em; font-weight: 700; }
+    section { scroll-margin-top: 96px; margin-bottom: 76px; }
+    .hero { padding: 62px 0 30px; margin-bottom: 34px; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(240px, .8fr); gap: 36px; align-items: center; }
+    .hero-copy { min-width: 0; }
+    .muted, .note { color: #aab9b7; }
+    .eyebrow { color: #bfe36d; font-size: .77rem; letter-spacing: .14em; font-weight: 750; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
-    .card { padding: 24px; border: 1px solid #2c3f57; border-radius: 14px; background: #172536; }
-    .done { color: #8adcb0; font-weight: 650; }
-    .highlight { padding: 20px 24px; border-left: 3px solid #82dbcb; background: #142233; margin-top: 22px; }
+    .card { padding: 24px; border: 1px solid #304149; border-radius: 12px; background: #14232b; }
+    .done { color: #bfe36d; font-weight: 650; }
+    .highlight { padding: 20px 24px; border-left: 3px solid #bfe36d; background: #14232b; margin-top: 22px; }
     .highlight p:last-child, .card p:last-child { margin-bottom: 0; }
     ul, ol { padding-left: 23px; }
     li { margin-bottom: 9px; }
@@ -34,28 +38,62 @@
     table { border-collapse: collapse; min-width: 740px; width: 100%; text-align: left; }
     caption { text-align: left; padding: 18px; font-weight: 650; background: #172536; }
     th, td { vertical-align: top; padding: 15px 18px; border-top: 1px solid #2c3f57; }
-    thead th { color: #82dbcb; }
+    thead th { color: #bfe36d; }
     tbody th { width: 22%; }
     .result { margin-top: 28px; }
     .result h3 { font-size: 1.3rem; }
     details { border-top: 1px solid #2c3f57; padding-top: 14px; margin-top: 18px; }
-    summary { cursor: pointer; color: #82dbcb; }
+    summary { cursor: pointer; color: #bfe36d; }
     pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0d1522; padding: 18px; border-radius: 8px; font-size: .85rem; }
     .links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 18px 0 0; }
-    footer { border-top: 1px solid #24364c; color: #aabacd; font-size: .85rem; }
+    footer { border-top: 1px solid #2a3b42; color: #aab9b7; font-size: .85rem; }
     .quick-links { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0; }
-    .quick-links a { padding:10px 16px; border:1px solid #416179; border-radius:8px; text-decoration:none; background:#172536; font-weight:600; }
-    .quick-links a:hover { background:#24364c; }
+    .quick-links a { padding:10px 16px; border:1px solid #61733f; border-radius:7px; text-decoration:none; background:#1b2a2d; color:#d7eba3; font-weight:650; }
+    .quick-links a:hover { background:#293831; }
     .conditions { margin-top:22px; }
     .conditions table { min-width:0; table-layout:fixed; font-size:.94rem; }
     .conditions th { width:26%; }
     .conditions td, .conditions th { overflow-wrap:anywhere; }
-    .conditions caption { background:#203349; }
+    .conditions caption { background:#1c3036; }
     .badge { display:inline-block; padding:3px 10px; border:1px solid #416179; border-radius:30px; color:#b7e8df; font-size:.78rem; margin-bottom:10px; }
-    .skip-link { position:absolute; left:20px; top:-80px; background:#172536; padding:10px; z-index:10; }
+    .skip-link { position:absolute; left:20px; top:-80px; background:#1b2a2d; padding:10px; z-index:10; }
     .skip-link:focus { top:10px; }
-    @media (max-width:650px) { .conditions th,.conditions td { padding:12px; } .conditions th { width:30%; } }
-    @media (max-width: 650px) { header, main, footer { padding: 20px; } .hero { padding-top: 30px; } .card { padding: 20px; } section { margin-bottom: 40px; } }
+    .hero-panel { border:1px solid #35484a; border-radius:12px; background:linear-gradient(145deg,#172a30,#101d25); padding:24px; box-shadow:0 18px 55px #0003; }
+    .panel-label { display:flex; justify-content:space-between; gap:12px; color:#aab9b7; text-transform:uppercase; letter-spacing:.12em; font-size:.72rem; font-weight:700; }
+    .live-dot { color:#bfe36d; }
+    .big-readout { font-size:clamp(2.5rem,5vw,4rem); font-weight:760; letter-spacing:-.06em; line-height:1; margin:26px 0 8px; }
+    .readout-caption { color:#c5d0c9; font-size:.92rem; }
+    .panel-divider { border:0; border-top:1px solid #34454a; margin:22px 0; }
+    .hero-facts { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .hero-facts strong { display:block; font-size:1.25rem; color:#e9f2d4; }
+    .hero-facts span { display:block; color:#aab9b7; font-size:.82rem; line-height:1.35; }
+    .architecture { border:1px solid #304149; border-radius:14px; overflow:hidden; background:#101d25; }
+    .architecture-head { padding:22px 24px 4px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:12px; }
+    .architecture-head h2 { margin:0; }
+    .architecture-head p { color:#aab9b7; font-size:.86rem; margin:0; }
+    .arch-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:#34454a; margin-top:18px; }
+    .arch-system { background:#14232b; padding:22px; min-width:0; }
+    .arch-system h3 { margin:0 0 3px; font-size:1.05rem; }
+    .arch-system .arch-version { color:#aab9b7; font-size:.8rem; margin-bottom:17px; }
+    .layer-stack { display:grid; gap:6px; }
+    .layer { border:1px solid #3a4e52; border-radius:6px; padding:9px 11px; background:#1b2a30; font-size:.83rem; line-height:1.35; }
+    .layer b { display:block; color:#dfe9df; font-size:.76rem; text-transform:uppercase; letter-spacing:.07em; }
+    .layer.persist { border-color:#718440; background:#293526; }
+    .layer.ram { border-color:#557b83; background:#1c3439; }
+    .layer.ro { border-style:dashed; color:#cad2d0; }
+    .flow-arrow { text-align:center; color:#bfe36d; line-height:1; font-size:1rem; }
+    .arch-note { margin:0; border-top:1px solid #2a3b42; padding:14px 24px; color:#aab9b7; font-size:.82rem; }
+    .result-ledger { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:22px 0 16px; }
+    .ledger-card { border-top:2px solid #bfe36d; background:#14232b; padding:17px 18px; border-radius:0 0 9px 9px; }
+    .ledger-card:nth-child(2) { border-color:#67c6ba; }
+    .ledger-card:nth-child(3) { border-color:#e49a71; }
+    .ledger-card p { color:#aab9b7; font-size:.84rem; margin:0; }
+    .ledger-card strong { display:block; font-size:1.4rem; letter-spacing:-.03em; margin:5px 0 4px; }
+    .mini-tag { color:#d0d9d2; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; font-weight:700; }
+    .scope-warning { color:#efd2a2; }
+    @media (max-width:850px) { .hero { grid-template-columns:1fr; gap:12px; } .hero-panel { max-width:600px; } }
+    @media (max-width:650px) { .conditions th,.conditions td { padding:12px; } .conditions th { width:30%; } .arch-grid,.result-ledger { grid-template-columns:1fr; } }
+    @media (max-width: 650px) { header, main, footer { padding: 18px; } header { position:static; } nav { gap:8px 13px; } .hero { padding-top: 32px; } .card { padding: 20px; } section { margin-bottom: 48px; } .architecture-head { padding:19px 18px 2px; } .arch-system { padding:18px; } .arch-note { padding:13px 18px; } }
   </style>
 </head>
 <body>
@@ -68,12 +106,22 @@
   </header>
   <main id="main-content">
     <section class="hero">
-      <p class="eyebrow">UNIVERSITY OF VICTORIA · FALL 2026</p>
-      <h1>Evaluating IoT/Edge Linux Distributions for Resilient Remote Deployment</h1>
-      <p class="muted">Experimental results for conventional writable Debian, OpenWrt’s read-only base with writable overlay, and diskless Alpine Linux.</p>
-      <p>Student · Himanshu Kaushik<br>Course · CSC 579 Overlay and Peer-to-peer Networking<br>Instructor · Dr. Jianping Pan</p>
-      <div class="highlight"><p class="done">Experiments completed on all three operating systems</p><p>Baseline measurements, filesystem inspection, restart recovery and SHA-256 checks are documented below. Filesystem settings and synchronization procedure reviewed December 10, 2026. Original experiment dates are retained below.</p></div>
-      <div class="quick-links" aria-label="Project shortcuts"><a href="#progress">Compare all three systems</a><a href="#test-conditions">Check test conditions</a><a href="#evidence">Inspect the evidence</a></div>
+      <div class="hero-copy">
+        <p class="eyebrow">UNIVERSITY OF VICTORIA <span aria-hidden="true">/</span> FALL 2026 <span aria-hidden="true">/</span> FIELD STUDY 01</p>
+        <h1>Evaluating IoT/Edge Linux Distributions for Resilient Remote Deployment</h1>
+        <p class="muted">What stays on disk, what lives only in memory, and what comes back after a hard stop? A three-system experiment in remote edge-node recovery.</p>
+        <p>Himanshu Kaushik<br>CSC 579 · Overlay and Peer-to-peer Networking<br>Instructor · Dr. Jianping Pan</p>
+        <div class="highlight"><p class="done">All three OS experiments complete</p><p>Debian, OpenWrt and diskless Alpine were measured and interrupted in VirtualBox. Read the mount settings beside each result; these short, differently paced trials do not rank filesystem durability.</p></div>
+        <div class="quick-links" aria-label="Project shortcuts"><a href="#progress">Compare the results</a><a href="#architecture">See the storage paths</a><a href="#evidence">Open the evidence</a></div>
+      </div>
+      <aside class="hero-panel" aria-label="Experiment summary">
+        <div class="panel-label"><span>Experiment record</span><span class="live-dot">● complete</span></div>
+        <div class="big-readout">3<span style="color:#bfe36d">/</span>3</div>
+        <div class="readout-caption">Linux storage designs brought through the recovery procedure</div>
+        <hr class="panel-divider">
+        <div class="hero-facts"><div><strong>5</strong><span>abrupt VM shutdown trials</span></div><div><strong>5 / 5</strong><span>saved control checks reported intact</span></div></div>
+        <p class="note" style="font-size:.78rem;margin:20px 0 0">Counts summarize recorded VM trials, not a reliability rate or physical power-cut study.</p>
+      </aside>
     </section>
 
     <section id="purpose">
@@ -89,6 +137,16 @@
       <p class="note" style="margin-top:18px">The measurements cover the operating-system layer. Overlay routing, DHT lookup success, peer rejoin time and network message delivery were outside the experiment scope.</p>
     </section>
 
+    <section id="architecture" class="architecture" aria-labelledby="architecture-title">
+      <div class="architecture-head"><h2 id="architecture-title">Three ways to keep a node’s state</h2><p>Runtime root → persistent layer → recovery path</p></div>
+      <div class="arch-grid">
+        <article class="arch-system"><h3>Debian</h3><p class="arch-version">Writable root · ext4</p><div class="layer-stack"><div class="layer"><b>Application + system</b>Changes made in the running installation</div><div class="flow-arrow" aria-hidden="true">↓</div><div class="layer persist"><b>Disk root</b>ext4 · normal filesystem writes</div></div></article>
+        <article class="arch-system"><h3>OpenWrt</h3><p class="arch-version">Read-only base · writable overlay</p><div class="layer-stack"><div class="layer"><b>Runtime view</b>OverlayFS presents one root</div><div class="flow-arrow" aria-hidden="true">↓</div><div class="layer persist"><b>Change layer</b>ext4 overlay · <code>/overlay</code></div><div class="flow-arrow" aria-hidden="true">+</div><div class="layer ro"><b>Firmware base</b>SquashFS · <code>/rom</code> · read-only</div></div></article>
+        <article class="arch-system"><h3>Diskless Alpine</h3><p class="arch-version">RAM root · deliberate commit</p><div class="layer-stack"><div class="layer ram"><b>Running root</b>tmpfs · volatile state</div><div class="flow-arrow" aria-hidden="true">↓ <span style="font-size:.72rem">lbu commit</span></div><div class="layer persist"><b>Saved configuration</b>apkovl archive · ext4 disk</div></div></article>
+      </div>
+      <p class="arch-note">Diagram shows the tested storage arrangement, not a universal default for each distribution. Alpine’s saved configuration is separate from unsaved RAM state; OpenWrt’s exact ext4 journal mode was not captured.</p>
+    </section>
+
     <section id="deliverables">
       <h2>Project documents and deliverables</h2>
       <p>The proposal records the original research questions, methodology and planned milestones. The bi-weekly updates preserve the earlier progress reports, while the dated logbook and experiment records document subsequent work.</p>
@@ -98,12 +156,12 @@
         <div class="card"><h3>Project logbook</h3><p>Dated setup, baseline, recovery and publication milestones linked to the available evidence.</p><a href="#logbook">Read dated progress entries</a></div>
         <div class="card"><h3>Implementation and results</h3><p>Shell scripts, original measurements, checksum files, recovery logs and comparative findings.</p><p><a href="#progress">View results</a><br><a href="#code">Open source code</a></p></div>
       </div>
-      <p class="note" style="margin-top:18px">Final presentation/video and the final written project report are separate course deliverables. Their submitted versions are awaiting public links on this page.</p>
+      <p class="note" style="margin-top:18px">Final presentation/video and the final written project report are separate course deliverables. Add their public links here once the submitted copies are available.</p>
     </section>
 
     <section id="logbook">
       <h2>Project logbook</h2>
-      <p>Dates below follow the available records. Entries were consolidated December 6, 2026. The original proposal schedule remains in the proposal PDF; this log records actual progress.</p>
+      <p>Dates below follow the available records. This log was updated through December 10, 2026. The original proposal schedule remains in the proposal PDF; this log records actual progress.</p>
       <article class="card result"><h3>November 16 — testbed and framework</h3><p>Debian 13.7 booted in VirtualBox. The first graphical-session screenshot showed about 1.9 GiB RAM. Portable baseline and checksum scripts were created and smoke-tested in a separate Linux environment. Matching data passed verification and deliberately changed data was detected.</p><a href="https://github.com/himanshulinux-cmd/linux-edge-resilience/blob/main/logbook/2026-11-16.md">Read the original November 16 entry</a></article>
       <article class="card result"><h3>November 16–17 UTC — Debian baseline and persistence</h3><p>The guest was subsequently tested with 1 GiB configured RAM. Baseline logs recorded writable ext4 and boot totals of 24.007 s and 29.303 s. Normal-reboot persistence was recorded as passed in the project README.</p><a href="docs/Debian_Experiment_Results.txt">Read baseline records</a></article>
       <article class="card result"><h3>December 4 UTC — Debian abrupt-shutdown trials</h3><p>Both abrupt-recovery logs reported passing control checksums. Recovery boot totals were 17.369 s and 13.882 s. The active-write recovery file retained 305 lines.</p><a href="#debian-results">Read the Debian trial results</a></article>
@@ -160,6 +218,13 @@ done</pre><p class="note">Paths are shortened here for readability. On OpenWrt, 
 
     <section id="progress">
       <h2>Measured results across all three OS</h2>
+      <p>Each system returned to a usable state in the captured recovery checks. The saved control files passed their recorded checks; the fate of writes in progress differed across the snapshots below.</p>
+      <div class="result-ledger" aria-label="Key observations from the recovery trials">
+        <div class="ledger-card"><span class="mini-tag">Debian · active append</span><strong>305 lines</strong><p>Recovered after abrupt shutdown; both control hashes passed.</p></div>
+        <div class="ledger-card"><span class="mini-tag">OpenWrt · active append</span><strong>7,112 lines</strong><p>Recovered export reports control.txt OK; intended write delay was rejected.</p></div>
+        <div class="ledger-card"><span class="mini-tag">Alpine · active append</span><strong>1 line + 285 NULs</strong><p>Trial 2 file was 287 bytes; trial 1’s unsynced file was absent.</p></div>
+      </div>
+      <p class="note scope-warning">These are observed file states from separate runs, not a head-to-head durability score. Write pacing differed, and the OpenWrt journal mode was not recorded.</p>
       <div class="table-wrap" tabindex="0" aria-label="Scrollable experiment comparison">
         <table>
           <caption>Recorded observations from the completed experiments</caption>
@@ -294,6 +359,6 @@ EXT4-fs (sda1): recovery complete</pre></details>
       <a href="https://github.com/himanshulinux-cmd/linux-edge-resilience" target="_blank" rel="noopener noreferrer">View GitHub repository</a>
     </section>
   </main>
-  <footer>Himanshu Kaushik · CSC 579 Overlay and Peer-to-peer Networking · Experimental record updated December 6, 2026</footer>
+  <footer>Himanshu Kaushik · CSC 579 Overlay and Peer-to-peer Networking · Evidence record reviewed December 10, 2026</footer>
 </body>
 </html>
