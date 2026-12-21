@@ -1,0 +1,56 @@
+CSC 579 — FINAL PROJECT UPDATE
+Overlay and Peer-to-peer Networking
+University of Victoria · Fall 2026
+Himanshu Kaushik
+
+Project: Evaluating IoT/Edge Linux Distributions for Resilient Remote Deployment
+Status: Three operating-system experiments completed
+Updated: December 21, 2026
+
+PROJECT PURPOSE
+
+Remote edge nodes may have limited memory and storage and may need to recover without an administrator physically present. In an overlay or peer-to-peer network, a node can serve as a peer, gateway, cache, or relay. Recovery of the operating system and retention of essential configuration are practical prerequisites for the node to reconnect and resume that role.
+
+This project compared three storage arrangements in VirtualBox: a conventional writable Debian root, OpenWrt's read-only firmware base with a writable overlay, and diskless Alpine's RAM root with selected configuration saved using lbu. The experiments examined resource snapshots, saved control data, restart recovery, and the state of files being written when the VM was abruptly powered off.
+
+COMPLETED EXPERIMENTS AND RECORDED RESULTS
+
+Debian 13.7
+- Baseline and two abrupt-shutdown recovery trials were completed.
+- Both recovery logs report successful SHA-256 checks of the saved control data and a read-write ext4 root after recovery.
+- Recorded recovery boot totals were 17.369 seconds and 13.882 seconds.
+- The active-write file in the second trial contained 305 lines after recovery. The total attempted write count was not recorded, so this is a recovered line count, not a loss percentage.
+- The recorded root mount was ext4 with rw,relatime,errors=remount-ro. Trial 1's kernel output explicitly reports ordered data mode. The documented control-file sequence was write, hash, sync, then start active writes; the append loop had no per-record sync/fsync.
+
+OpenWrt 25.12.6
+- Baseline, filesystem inspection, active-write interruption, and recovery checks were completed.
+- The captured mounts show a read-only SquashFS base at /rom, an ext4 writable volume at /overlay, and an overlay root.
+- The recovery export reports control.txt OK and 7,112 lines in the active-write file.
+- The ext4 mount is recorded as rw,noatime. The available export does not capture the ext4 journal data mode.
+- The documented control-file sequence was write, hash, sync, then start active writes. No per-record sync/fsync was used. The researcher notes that BusyBox rejected sleep 0.1, so the intended write-loop delay was not applied.
+
+Diskless Alpine 3.25.0
+- Baseline, one clean reboot, and two abrupt-shutdown trials were completed. The official virtual ISO checksum was verified before the experiment.
+- Alpine booted with a tmpfs root; selected configuration was committed to an ext4 persistence disk with lbu.
+- The saved configuration and sampled control data passed their recorded checks after the clean reboot and abrupt trials.
+- In abrupt trial 1, the unsynced active-write file was absent after recovery. In trial 2, a 287-byte file contained one valid line and 285 NUL bytes; the pre-crash sample showed 62 newline-terminated lines.
+- Kernel output reported ext4 recovery complete in both abrupt trials. This confirms filesystem recovery messages, not preservation of every active write.
+
+INTERPRETATION AND SCOPE
+
+All three guests returned to a usable state in the recorded recovery scenarios, and the sampled saved control data passed the checks documented for each system. The active-write files differed: Debian retained 305 lines, OpenWrt's export contained 7,112 lines, and Alpine's file was absent in one trial and partly zero-filled in the other.
+
+These are outcomes from separate trials with different write-loop behavior. In particular, OpenWrt did not apply its intended sleep delay, and its journal mode was not captured. The observations therefore describe what happened under the recorded conditions; the line counts do not form a controlled durability ranking. The tests used VirtualBox power-off and do not establish physical hardware power-cut behavior. Overlay routing, peer rejoin time, DHT lookup, and end-to-end network message delivery were outside the measured scope.
+
+For a remote peer, the practical design lesson is to identify the small state required for rejoining—such as identity and bootstrap configuration—and define how it is committed and verified. Caches and temporary data can have a separate rebuild policy. The experiments demonstrate why a successful boot alone is not enough to establish data integrity.
+
+PROJECT RECORDS
+
+- Debian result record: docs/Debian_Experiment_Results.txt
+- OpenWrt result record: docs/OpenWrt_Experiment_Results.txt
+- Alpine result record: docs/Alpine_Experiment_Results.txt
+- Complete experiment evidence and SHA256SUMS manifest: docs/CSC579_Experiment_Evidence.zip
+- Dated project logbook: docs/CSC579_Project_Logbook.txt
+
+The evidence bundle contains the original logs and outputs used for the results summaries. Consult the per-OS records for command output, source provenance, and detailed recovery evidence.
+
